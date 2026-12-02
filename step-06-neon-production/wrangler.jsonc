@@ -1,0 +1,43 @@
+{
+	// Wrangler config for step 06. Each step deploys as its own Worker,
+	// so earlier steps stay live while they are graded.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	// No nodejs_compat flag: Node.js compatibility is on by default for dates
+	// from 2026-08-04 (the pg driver needs it, and gets it).
+	"compatibility_date": "2026-12-01",
+	"observability": {
+		"enabled": true
+	},
+	// D1 holds ONLY auth data. This step reuses the step 4 auth database, so
+	// your accounts and companies work here too. Paste the same database_id as
+	// in step-04-auth/wrangler.jsonc (an id is not a secret).
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "b14cec53-72f8-4e8e-8871-acf73e5a1604",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Hyperdrive sits in front of Neon (branch step-06) and pools connections.
+	// It connects as the CONNECTOR role stockroom_app, never the owner.
+	// Create it with caching OFF (see NOTES.md), then paste the id it prints:
+	//   npx wrangler hyperdrive create learn-mcp-step-06 --caching-disabled --connection-string="<stockroom_app string for step-06>"
+	// Locally, `npm run dev` connects to your step-06-dev branch instead, using
+	// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from the .env file.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "6598a7315a454ecaa9f7ad1d46d6b2f1"
+		}
+	],
+	// Not secret: the public address of this Worker (sign-in tokens are only
+	// valid for this exact address). .dev.vars sets http://localhost:8787 for
+	// `npm run dev`. BETTER_AUTH_SECRET is a secret.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.asadullah-mcp.workers.dev",
+		"AUTH_RATE_LIMIT": "on"
+	}
+}
