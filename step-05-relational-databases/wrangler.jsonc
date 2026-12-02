@@ -1,0 +1,37 @@
+{
+	// Wrangler config for step 05. Each step deploys as its own Worker,
+	// so earlier steps stay live while they are graded.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-05",
+	"main": "src/index.ts",
+	// Set to the day this step was created. No nodejs_compat flag: Node.js
+	// compatibility is on by default for dates from 2026-08-04 (the pg driver
+	// needs it, and gets it).
+	"compatibility_date": "2026-12-01",
+	"observability": {
+		"enabled": true
+	},
+	// The KV notes namespace from steps 2 to 4 is gone: sales data lives in Neon.
+	//
+	// D1 still holds ONLY auth data. This step reuses the step 4 auth database,
+	// so the accounts and companies you made in step 4 work here too (step 5
+	// makes no change to the auth tables). Paste the same database_id as in
+	// step-04-auth/wrangler.jsonc (an id is not a secret).
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "b14cec53-72f8-4e8e-8871-acf73e5a1604",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Not secret: the public address of this Worker. Change it to your
+	// workers.dev URL before deploying.
+	// Secrets (in .dev.vars locally, `npx wrangler secret put NAME` in production):
+	//   BETTER_AUTH_SECRET  - as in step 4
+	//   DATABASE_URL        - the Neon connection string for this step's branch
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-05.asadullah-mcp.workers.dev",
+		"AUTH_RATE_LIMIT": "on"
+	}
+}
