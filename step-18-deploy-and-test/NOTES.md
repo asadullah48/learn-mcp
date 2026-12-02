@@ -1,0 +1,72 @@
+Live /mcp URL: (not deployed yet)
+Done when: (you write this sentence)
+
+# Step 18 notes
+
+## Run, test, deploy
+
+Run these inside `step-18-deploy-and-test/` once the step code exists (copied from step 17):
+
+```
+npm install
+npm run dev
+npm test
+npm run deploy   (only after you approve it)
+```
+
+## Test counts
+
+Exact numbers only, from real runs. "Not run yet" means exactly that.
+
+| Suite | With the database connected | Without the database |
+|-------|-----------------------------|----------------------|
+| All tests (staging) | not run yet | not run yet |
+| Cross-tenant suite against staging | not run yet | n/a |
+
+## Screenshots
+
+Save real screenshots in this folder as `step-18-deploy-and-test/claude.png` and
+`step-18-deploy-and-test/chatgpt.png`, showing your production server passing the cross-client test plan. Crop out anything private. Claude
+never creates or edits these.
+
+## Project defence prep sheet (step 18 milestone)
+
+Up to five minutes, screen recording with your voice. Talk, don't read: a script
+written by an AI and read aloud does not count (SUBMITTING.md section 10). These are
+questions to think through, not answers. Write your own short bullets under each,
+then record from those bullets.
+
+**1. It works (under one minute)**
+- Which prompt will you type, in Claude or ChatGPT, against the production URL?
+- What should the viewer see come back?
+
+**2. One tool, end to end**
+- Which tool? Why this one?
+- Where is its input schema, and what does it reject?
+- Where is the token checked (issuer, audience, expiry)?
+- Where do the company and user come from? (Answer must be: the verified token, never tool input.)
+- Which query runs, and where is `app.tenant_id` set for the transaction?
+- What exactly does the model get back (text summary and structured content)?
+- If it is destructive: show the sealed confirmation and what happens on a replay.
+
+**3. One tenant-isolation decision**
+- Which decision? (For example: row-level security per transaction, tenant-prefixed keys, or the sealed confirmation bound to company.)
+- Where does the company come from?
+- What stops company B's rows from coming back, even if the tool code has a bug?
+- Which test proves it? Name the file and the test.
+
+**4. One change you made**
+- Something Claude proposed that you changed, refused or fixed. What was it, and why?
+- Write it down the moment it happens, so you don't have to invent one later.
+
+My bullets:
+- (you write these)
+
+Defence video link: (add after recording)
+
+## To learn later
+
+Honest note: the code in this step was drafted by AI (Claude). I review each change before I commit it.
+I have not yet studied every part in depth. Before my defence I will study:
+
+- (list the parts you can't yet explain in your own words)
