@@ -1,5 +1,5 @@
-Live MCP URL: https://learn-mcp-step-01.<YOUR-SUBDOMAIN>.workers.dev/mcp  (replace after `npm run deploy`)
-Done when: <write your own one-sentence "done when..." here>
+Live MCP URL: https://learn-mcp-step-01.asadullah-mcp.workers.dev/mcp
+Done when: the deployed MCP endpoint answers at /mcp, both tools appear and work in a client, and concurrent greetings stay separate.
 
 # Step 01 notes: Hello World MCP server
 
@@ -38,7 +38,7 @@ npm run deploy
 
 The MCP URL for clients is the `https://learn-mcp-step-01.<subdomain>.workers.dev` address Wrangler prints, plus `/mcp`.
 
-Connect it: claude.ai **Settings → Connectors → Add custom connector**, paste the URL. ChatGPT: **Settings → Plugins** (developer mode), add a custom MCP server with the same URL. Test prompt: "Use the greet tool to greet Ali." Then: "What time is it in Karachi?"
+Connect it: Claude **Customize → Connectors → +** (Claude Free allows only one custom connector, so remove the previous step's first), paste the URL. ChatGPT: desktop app **Settings → Plugins → MCPs** (Streamable HTTP; works on ChatGPT Free), add a custom MCP server with the same URL. Test prompt: "Use the greet tool to greet Ali." Then: "What time is it in Karachi?"
 
 ## Test results
 
@@ -77,3 +77,9 @@ This code was **drafted by AI (Claude)** and tested only in Claude's Linux sandb
 - [ ] Explain in your own words: why `createMcpHandler` is at module level but `createServer()` runs per request.
 - [ ] Explain why `get_time` returns `isError: true` instead of throwing for a bad time zone.
 - [ ] Read `test/mcp-client.ts` and understand the `Mcp-Method` and `MCP-Protocol-Version` headers.
+
+## Reflection
+
+- What I learned: An MCP server exposes tools through a web endpoint. Creating a fresh server for each request keeps one request separate from another.
+- What was hard, and how I got past it: Understanding why the handler can be created once while the MCP server is created per request. I followed the request flow in the Worker files and checked how the concurrency test verifies separate responses.
+- What I will learn next on my own: I will learn how to design clear tool names, descriptions, and input schemas, then check how they help a model choose the right tool.
