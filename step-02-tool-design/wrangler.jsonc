@@ -12,6 +12,6 @@
   // Create the namespace with: npx wrangler kv namespace create NOTES
   // then paste the id it prints below (an id is not a secret).
   "kv_namespaces": [
-    { "binding": "NOTES", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+    { "binding": "NOTES", "id": "8fb3a21c9f0f4dbeb9decf902f6426ff" }
   ]
 }
