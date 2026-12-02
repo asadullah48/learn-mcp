@@ -1,5 +1,5 @@
 Live MCP URL: https://learn-mcp-step-06.asadullah-mcp.workers.dev/mcp  (deployed 2026-12-02, version 0c3afcda)
-Done when: Claude and ChatGPT can page through orders and create an order on the live server, the tests pass, and row-level security keeps every company to its own rows.
+Done when: Claude and ChatGPT can browse orders page by page and record an order, while RLS confines each request to its company's rows.
 
 # Step 06 notes: Neon in production (Hyperdrive, least privilege, row-level security)
 
@@ -16,6 +16,8 @@ Copied from `step-05-relational-databases` (source and config only), then change
 | `src/server.ts` | 7 tools: `describe_schema`, `answer_business_question`, `compare_designs`, `list_orders`, `get_sales_summary` (all read-only), `create_order` (writes), `list_company_members` (from step 4). |
 | `scripts/seed-my-company.mjs` | Rewritten for forced RLS: in one transaction it reads as the demo company, then writes as yours. |
 | `test/data-matrix.test.ts` | The data matrix (book lesson 19.12): company A against every table and tool, looking for company B's rows. Plus checks on the database settings themselves. |
+| `scripts/check-query-scope.mjs` | `npm run check:queries`, and the first thing `npm test` runs. Reads every SQL string in `src/` and fails if a query on a business table has no `org_id = $1`, or names a table (or alias) that isn't filtered by `org_id`. Needs no database. |
+| `test/query-scope.test.ts` | The same check against a real database: as the owner, inside one transaction, it switches row-level security OFF, runs every tool's queries for company A, checks nothing of company B comes back, then rolls back. |
 | `.env.example` | Database strings for the CLI, scripts and tests. The Worker never sees this file. |
 | `.dev.vars.example` | Worker secrets for `npm run dev`: only `BETTER_AUTH_SECRET` and the local `BETTER_AUTH_URL`. |
 
@@ -62,8 +64,16 @@ Hyperdrive can cache the result of a read query and hand it back to the next ide
 | Your Windows PC, 2026-12-02 (after the 2 tool fixes) | none | `npm run typecheck` | passed, 0 errors |
 | Your Windows PC, 2026-12-02 (after the 2 tool fixes) | none (test strings empty) | `npm test` | **23 passed, 52 skipped**, 0 failed (75 tests, 5 files) |
 | Your Windows PC, 2026-12-02 (after the 2 tool fixes) | Cloudflare | `wrangler deploy` | version `0c3afcda-744d-4478-a920-0de4a4758b80` |
+| Claude's Linux sandbox, 2026-12-02 (after adding the query check) | none | `npm run typecheck` | passed, 0 errors |
+| Claude's Linux sandbox, 2026-12-02 (after adding the query check) | none (test strings empty) | `npm test` | query scope check passed; **23 passed, 54 skipped**, 0 failed (77 tests, 6 files) |
+| Claude's Linux sandbox, 2026-12-02 (after adding the query check) | local Postgres 16, fresh database, owner `postgres` + connector `stockroom_app` | `npm test` | query scope check passed; **76 passed, 1 skipped**, 0 failed (77 tests, 6 files) |
+| Your Windows PC, 2026-12-02 (after adding the query check) | none | `npm run typecheck` | passed, 0 errors |
+| Your Windows PC, 2026-12-02 (after adding the query check), first run | none (test strings empty) | `npm test` | query scope check passed; **3 failed** by timeout (the first sign-up test in 3 files hit the 30 s limit), 12 passed, 62 skipped |
+| Your Windows PC, 2026-12-02 (after adding the query check), re-run with no code change | none (test strings empty) | `npm test` | query scope check passed; **23 passed, 54 skipped**, 0 failed (77 tests, 6 files) |
 
-Per file, with a database: `auth` 10, `data-matrix` 39, `sales-tools` 19 passed and 1 skipped (the "database not connected" test only runs without one), `stateless` 1, `tenant-isolation` 4.
+Per file, with a database (latest run): `auth` 10, `data-matrix` 39, `query-scope` 2, `sales-tools` 20 passed and 1 skipped (the "database not connected" test only runs without one), `stateless` 1, `tenant-isolation` 4.
+
+**About the Windows timeouts:** the first test in each file signs up a user (real password hashing in the local Workers runtime). On the re-run those took about 19 s each, close to the 30 s limit, so a busy PC can push them over. This is a slow test start, not a wrong answer. To learn later: whether to raise the limit or warm up the runtime once.
 
 **Why "with" and "without" differ:** database tests need a throwaway database for both roles (`TEST_DATABASE_URL` and `TEST_APP_DATABASE_URL`, for example a Neon branch `step-06-test`). Never point them at dev or production.
 
@@ -71,40 +81,44 @@ Per file, with a database: `auth` 10, `data-matrix` 39, `sales-tools` 19 passed 
 
 ## What went wrong: the Neon console role could bypass row-level security
 
-On 2026-12-02 I created `stockroom_app` from the Neon console. The migration rejected it because the console had given it `BYPASSRLS`, which lets a database role ignore row-level security (RLS). The role also had `CREATEROLE`, `CREATEDB`, and membership in `neon_superuser`, so it had much more access than the Worker needs. The owner could not remove those rights with `ALTER ROLE`; Neon rejected the change because the owner lacked the required admin option for that role.
+I first created `stockroom_app` in the Neon console. The migration stopped because that role had `BYPASSRLS`, which tells Postgres to ignore row-level security policies. The console role also had permission to create roles and databases, plus membership in `neon_superuser`. Those rights were broader than the Worker needs. The database owner could not remove them because it did not have the admin option for that role.
 
-I deleted that role and used `npm run role:create` to make it with limited rights. The migration and data-matrix test now reject connector roles that can bypass RLS, create roles or databases, or inherit another role’s access. The failed migration stopped an unsafe setup before the Worker used it. The key lesson: check the permissions a role actually has, not just where it was created.
+I removed the console role and created a new one with `npm run role:create`. That script gives the Worker a restricted login. The migration and data-matrix checks reject roles that can bypass RLS, create other roles or databases, or inherit extra privileges. I learned to verify a role’s actual attributes and memberships; the console’s “add role” flow did not make a least-privilege role.
 
 ## What went wrong: Claude could not page or identify a customer
 
-Claude Desktop testing on 2026-12-02 exposed two tool problems. `list_orders` returned its next-page cursor only in structured data, while the readable message did not include the cursor Claude needed to request another page. The message now includes it, and a test checks that behavior.
+The first `list_orders` response included the next-page cursor in machine-readable data, but left it out of the message Claude used to decide what to do next. Claude therefore had no cursor to send for the following page. I added the cursor to the readable response and a test to keep it there.
 
-`create_order` also asked for a customer email, but the available tools did not show customer emails. Claude could not safely guess one. The tool now identifies a customer by the exact name shown by `list_orders`, with city available to distinguish customers who share a name. A customer in another company receives the same “not found” result as a customer that does not exist, so the tool does not reveal whether another company has that customer.
+The first `create_order` tool required a customer email, but none of the tools showed customer emails. Guessing one would risk creating the order for the wrong person. The tool now uses the exact customer name returned by `list_orders`; city distinguishes customers with the same name. If a customer belongs to another company, the result is the same “not found” message as for an unknown customer, so the tool does not reveal another company’s records.
 
-After these fixes, the recorded sandbox run passed typecheck, 74 tests with a database and 23 tests without one; one database test was skipped, and 52 tests were skipped without database connection strings.
+The recorded checks after these fixes were: typecheck passed; with a database, 74 tests passed and 1 was skipped; without database connection strings, 23 passed and 52 were skipped. These are the recorded sandbox results, not a new run for this notes edit.
 
 ## What went wrong: changing the auth secret broke sign-in
 
-Steps 4, 5 and 6 use the same Better Auth sign-in database in D1. Better Auth encrypts its signing key using `BETTER_AUTH_SECRET`. I deployed step 6 with a new secret, so it could not decrypt the existing key; Claude's sign-in failed with a 500 error at `/api/auth/oauth2/token` after the Allow step. `wrangler tail` showed “Failed to decrypt private key.”
+Steps 4, 5 and 6 store Better Auth data in the same D1 database. Better Auth uses `BETTER_AUTH_SECRET` to protect its signing key there. I deployed step 6 with a different secret, so it could not read the existing key. Claude's sign-in then failed after the Allow step with a 500 error, and `wrangler tail` reported “Failed to decrypt private key.”
 
-The fix was to use the same secret for steps 5 and 6, because they share that auth database, and delete the old `jwks` row so Better Auth could create a fresh key. Claude Desktop then connected. A Worker can use a different secret only when it has a separate auth database and key set.
+I made steps 5 and 6 use the same secret because they share that database, then removed the old `jwks` row so Better Auth could make a key protected by the shared secret. Claude Desktop connected after that. If a Worker has its own auth database and key set, it can use its own secret.
 
 ## What went wrong: npm printed a database password
 
-Creating Hyperdrive with `npx wrangler ... --connection-string="$app"` exposed the full command in npm's output, including the database password. That password appeared in my chat. I rotated it by running `npm run role:create`, which assigns a new random password to the existing restricted role, then updated Hyperdrive with the new connection string. I invoked Wrangler directly through `node_modules` so npm would not print the command. The exposed password no longer works.
+I passed Hyperdrive a connection string through `npx wrangler`. npm printed the command it was running, which included the password, and the password appeared in my chat. I changed the connector password with `npm run role:create`, then updated Hyperdrive to use the new connection string. I ran Wrangler directly from `node_modules` so npm would not echo the command. The exposed password no longer works.
 
-The lesson: do not pass secrets on a command line that a wrapper such as npm or npx may echo. Use a safer invocation and rotate a secret if it has been exposed.
+I learned that a secret in a command argument may be copied into logs or chat by the tool that launches the command. If that happens, rotate the credential and update the service that uses it.
 ## Planted bugs (book lesson 19.12)
 
-Each bug was planted in a copy of the code in Claude's sandbox on 2026-12-01, the tests were run, then the bug was removed. (That run had 72 tests; the TRUNCATE check was added on 2026-12-02.)
+Planted one at a time in Claude's sandbox on 2026-12-02 (local Postgres 16, the 77-test version), following the updated step 6 instructions. Each was removed after its run, and the files were checked back to their original state (same md5).
 
-| Bug | What happened | Caught? |
-| --- | --- | --- |
-| 1. `list_orders` with no `WHERE org_id` | Matrix stayed green (57 passed): row-level security still hid company B's rows. With RLS also turned off on `orders`, 3 matrix tests failed. | By RLS, not by the matrix alone. This is the point of two layers. |
-| 2. `categories` policy without `WITH CHECK` | 1 failed: "every policy has both USING and WITH CHECK". | Yes |
-| 3. `answer_business_question` outside `forTenant` | 5 failed: no company set, so RLS returned nothing and exact totals broke. | Yes |
+| Bug | Static query check | Data matrix | Query check with RLS off | Who catches it |
+| --- | --- | --- | --- | --- |
+| 1. The `categories` policy's `WITH CHECK` set to `true` | passed (it reads queries, not policies) | **2 failed**: "connector acting as A can't write a row for B (WITH CHECK)" and "every policy has both USING and WITH CHECK on app.tenant_id" | passed | The data matrix |
+| 2. `answer_business_question` run outside `forTenant` (no company set) | passed | **1 failed**: "company A's totals are exactly its own" (RLS returned nothing) | passed | The data matrix |
+| 3. `list_orders` with no `org_id` in its WHERE (`where $1::text is not null`) | **FAILED**: "no `org_id = $1`" | passed, all 39: row-level security still hid company B's rows | **1 failed**: 50 orders came back instead of company A's 3 | The query checks, **not** the matrix |
 
-After removing all three: 72 passed, 1 skipped.
+**Which check catches which bug.** The data matrix tests what a company can *see and write*, so it catches a broken policy and a missing company setting. It can't catch bug 3, because row-level security hides the leak. The query checks take that safety net away (one by reading the SQL, one by switching RLS off inside a rolled-back transaction), so they catch a query that relies on RLS alone. Two layers: the query filters by company, and the database enforces it as well.
+
+(The first version of bug 3 used `where true`. It made `list_orders` fail with an error, because `$1` was no longer used, so it didn't test a quiet leak. The version above keeps `$1` and leaks quietly.)
+
+After removing all three: 76 passed, 1 skipped, and the static check passed.
 
 ## Tenant isolation in this step
 
@@ -114,11 +128,13 @@ After removing all three: 72 passed, 1 skipped.
 - The connector has no BYPASSRLS, no CREATE, no TRUNCATE, and can't read `schema_migrations` or the 1NF/2NF tables.
 - `create_order` gives the same "not found" for another company's customer as for a made-up one, so it can't be used to probe.
 - Hyperdrive caching is off (see above).
-- Proof: `test/data-matrix.test.ts`.
+- Proof: `test/data-matrix.test.ts` (what a company can see and write), plus `scripts/check-query-scope.mjs` and `test/query-scope.test.ts` (every query filters by company on its own, even with RLS off).
 
 ## Screenshots
 
-Save them in this folder as `claude.png` and `chatgpt.png`: paging through orders and creating an order. Take them yourself after deploying, and crop out anything private.
+- `claude.png`: Claude Desktop pages through orders (3 per page, two pages) and creates order WEB-50D7974F for Hassan Traders.
+- `chatgpt.png`: ChatGPT pages through orders; page 1 already shows the order Claude created, so both clients read the same live database.
+- `chatgpt-2.png`: ChatGPT creates order WEB-3F8E8153 for City Mart. With a customer that doesn't exist (Bilal Mart) it refused to guess and asked which customer was meant.
 
 ## To learn later
 

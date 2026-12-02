@@ -7,7 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "wrangler types --strict-vars=false && tsc",
-    "test": "vitest run",
+    "test": "node scripts/check-query-scope.mjs && vitest run",
+    "check:queries": "node scripts/check-query-scope.mjs",
     "role:create": "node --env-file=.env scripts/create-connector-role.mjs",
     "migrate": "node --env-file=.env scripts/migrate.mjs",
     "seed:mine": "node --env-file=.env scripts/seed-my-company.mjs"
