@@ -1,0 +1,54 @@
+import { exports } from "cloudflare:workers";
+
+// A tiny helper that speaks MCP 2026-07-28 to our Worker, so tests can call
+// tools without a full client library. Every request carries the protocol
+// version and client info in _meta, because the spec has no handshake.
+export const META = {
+  "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+  "io.modelcontextprotocol/clientCapabilities": {},
+  "io.modelcontextprotocol/clientInfo": { name: "vitest", version: "1.0.0" },
+};
+
+export const TEST_ORIGIN = "https://test.example.com";
+
+let nextId = 1;
+
+export async function mcp(
+  method: string,
+  params: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
+): Promise<{ status: number; body: any }> {
+  // `any` on purpose: tests read whatever JSON-RPC shape the server returns.
+  const extra: Record<string, string> = { "Mcp-Method": method };
+  if (typeof params.name === "string") extra["Mcp-Name"] = params.name;
+  if (typeof params.uri === "string") extra["Mcp-Name"] = params.uri;
+  // In tests the request never leaves the runtime, so it has no real Host header.
+  // The handler only checks Host for localhost and workers.dev names, so we use
+  // a neutral test hostname here.
+  const res = await exports.default.fetch(`${TEST_ORIGIN}/mcp`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2026-07-28",
+      ...extra,
+      ...headers,
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: nextId++,
+      method,
+      params: { ...params, _meta: META },
+    }),
+  });
+  const text = await res.text();
+  // Responses are plain JSON, or SSE when the server streams; take the last data line.
+  const json = text.trimStart().startsWith("{")
+    ? JSON.parse(text)
+    : JSON.parse(text.split("\n").filter((l) => l.startsWith("data:")).pop()!.slice(5));
+  return { status: res.status, body: json };
+}
+
+export function callTool(name: string, args: Record<string, unknown> = {}, headers: Record<string, string> = {}) {
+  return mcp("tools/call", { name, arguments: args }, headers);
+}

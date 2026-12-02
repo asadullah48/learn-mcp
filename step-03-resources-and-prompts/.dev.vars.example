@@ -1,0 +1,2 @@
+# Step 03 needs no secrets. The KV namespace id goes in wrangler.jsonc (an id is not a secret).
+# Never commit .dev.vars.
