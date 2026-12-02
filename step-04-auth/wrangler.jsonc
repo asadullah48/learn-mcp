@@ -1,0 +1,32 @@
+{
+  // Wrangler config for step 04. Each step deploys as its own Worker,
+  // so earlier steps stay live while they are graded.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // The notes live in Workers KV, never in the Worker's memory.
+  // Create the namespace with: npx wrangler kv namespace create NOTES
+  // then paste the id it prints below (an id is not a secret).
+  "kv_namespaces": [
+    { "binding": "NOTES", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+  ],
+  // D1 holds ONLY auth data (users, sessions, companies, members, OAuth
+  // clients and keys). Create it with: npx wrangler d1 create learn-mcp-step-04-auth
+  // then paste the database_id below (an id is not a secret).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Not secret: the public address of this Worker. Change it to your
+  // workers.dev URL before deploying. BETTER_AUTH_SECRET is a secret and is
+  // set with `npx wrangler secret put BETTER_AUTH_SECRET` (and in .dev.vars).
+  "vars": { "BETTER_AUTH_URL": "http://localhost:8787", "AUTH_RATE_LIMIT": "on" }
+}
