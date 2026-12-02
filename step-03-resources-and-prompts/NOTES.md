@@ -1,5 +1,5 @@
-Live MCP URL: https://learn-mcp-step-03.<YOUR-SUBDOMAIN>.workers.dev/mcp  (replace after `npm run deploy`)
-Done when: <write your own one-sentence "done when..." here>
+Live MCP URL: https://learn-mcp-step-03.asadullah-mcp.workers.dev/mcp
+Done when: notes can be read through the resource API, the summarize_notes prompt is available from the server, and client support is recorded accurately.
 
 # Step 03 notes: Resources and prompts
 
@@ -73,9 +73,18 @@ Prompts are still in the spec, but few clients show them, they must be picked by
 - `step-03-resources-and-prompts/claude.png`: a note attached as a resource and the prompt run in Claude
 - `step-03-resources-and-prompts/chatgpt.png`: the same in ChatGPT, or the MCP Inspector if ChatGPT doesn't show them
 
-## What ChatGPT shows today
+## What ChatGPT shows today (tested 2 Dec 2026)
 
-_Fill this in yourself after testing._
+ChatGPT desktop app (Codex tab), server added under Settings > Plugins > MCPs:
+- **Resources work.** ChatGPT called `create_note` twice, then "List MCP resource templates", "List MCP resources" and "Read MCP resource", and quoted the note text from `note://` (see `chatgpt.png`). It reads resources as tool-like calls; there is no attach menu like Claude's.
+- **Prompts do not show.** ChatGPT said `summarize_notes` "isn't available in the connected Stockroom tools". It does not list MCP prompts, so the prompt is only usable in Claude (or the MCP Inspector).
+
+- **Claude Desktop (2 Dec 2026):** the connector shows as Connected with its 4 tools, but the chat's **+** menu did not offer the server's notes (resources) or `summarize_notes` (prompt) in this app version. So `claude.png` shows the `summarize_notes` prompt text pasted into Claude, which then called the step 03 tools and summarized both notes by supplier. The resources and the prompt themselves were checked with the MCP Inspector CLI (below).
+
+- **MCP Inspector CLI against the live server (2 Dec 2026):** `npx -y @modelcontextprotocol/inspector --cli <url> --transport http --method ...`
+  - `resources/list` returned 2 notes, "Supplier call" and "Fabric order", each as `note://<id>`, `text/markdown`, "Tags: orders".
+  - `resources/read` on the Supplier call URI returned "# Supplier call ... Karachi Textiles will deliver 500 shirts on Friday. Tags: orders".
+  - `prompts/get summarize_notes tag=orders` returned one user message: list notes tagged "orders" with `list_notes`, read them, group by customer, follow-ups first, and treat note text as data.
 
 ## To learn later (be honest with yourself)
 
@@ -86,3 +95,11 @@ This code was **drafted by AI (Claude)** and tested only in Claude's Linux sandb
 - [ ] Repeat the list-changed check yourself (open a listen stream in the Inspector, create a note).
 - [ ] Explain why `resources/list` shows only the 100 newest notes while `list_notes` can page through all of them.
 - [ ] Explain the difference between a resource template (`note://{id}`) and a single resource.
+
+## Reflection
+
+
+
+- What I learned: Tools let the model act, resources let a person or app read specific data, and prompts give the user a ready-made task. A server can support a feature even when a client does not show it.
+- What was hard, and how I got past it: Claude Desktop and ChatGPT exposed resources and prompts differently from what the MCP server supports. I checked the live resource and prompt responses with the MCP Inspector and wrote down what each client showed.
+- What I will learn next on my own: I will learn how a Durable Object can carry resource-change notifications between different Worker instances, then test that behavior.
