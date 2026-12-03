@@ -1,6 +1,6 @@
-Live MCP URL: https://learn-mcp-step-04.<YOUR-SUBDOMAIN>.workers.dev/mcp  (replace after `npm run deploy`)
-Done when: <write your own one-sentence "done when..." here>
-Project defence video: <paste your unlisted link here after recording>
+Live MCP URL: https://learn-mcp-step-04.asadullah-mcp.workers.dev/mcp
+Done when: Claude and ChatGPT complete OAuth sign-in, notes remain scoped to the signed-in user and company, and the tenant-isolation and role checks pass.
+Project defence video: https://youtu.be/a2q8bSam4pk
 
 # Step 04 notes: Auth with Better Auth, companies and roles
 
@@ -33,8 +33,8 @@ Project defence video: <paste your unlisted link here after recording>
 ```powershell
 npx wrangler whoami
 npx wrangler kv namespace create NOTES                 # paste the id into wrangler.jsonc
-npx wrangler d1 create learn-mcp-step-04-auth          # paste database_id into wrangler.jsonc
-copy .dev.vars.example .dev.vars                       # then put a real random secret in .dev.vars
+# D1: already created and set in wrangler.jsonc (id b14cec53-..., shared with step 05)
+copy .dev.vars.example .dev.vars                       # then copy BETTER_AUTH_SECRET from ..\step-05-relational-databases\.dev.vars
 npx wrangler d1 migrations apply learn-mcp-step-04-auth --local
 ```
 
@@ -50,11 +50,11 @@ npm run dev           # http://localhost:8787 ; open /sign-in to try the page
 Deploy (publishes a public URL):
 
 1. In `wrangler.jsonc`, set `BETTER_AUTH_URL` to your Worker's address, for example `https://learn-mcp-step-04.<subdomain>.workers.dev` (no trailing slash). Tokens are only valid for this exact address.
-2. `npx wrangler secret put BETTER_AUTH_SECRET` (a new random value, not the one in `.dev.vars`).
-3. `npx wrangler d1 migrations apply learn-mcp-step-04-auth --remote`
+2. Push step 5's `BETTER_AUTH_SECRET`, not a new one. Steps 4, 5 and 6 share one auth database, and its signing key is locked with that secret; a different value makes the token endpoint fail with "Failed to decrypt private key". In PowerShell: `(Get-Content ..\step-05-relational-databases\.dev.vars | Select-String '^BETTER_AUTH_SECRET=').Line.Split('=',2)[1] | .\node_modules\.bin\wrangler.cmd secret put BETTER_AUTH_SECRET`
+3. **Skip** `wrangler d1 migrations apply ... --remote` here. The remote D1 is shared with step 05, and step 05 applies the auth tables. Running step 4's migration too would try to create the same tables twice. (`--local` is still fine for `npm run dev`.)
 4. `npm run deploy`
 
-Connect: add `https://learn-mcp-step-04.<subdomain>.workers.dev/mcp` as a custom connector in claude.ai / Claude Desktop, and as a custom MCP server in ChatGPT. The client opens our `/sign-in` page: choose **Create account** the first time, then **Allow** on the consent page.
+Connect: add `https://learn-mcp-step-04.asadullah-mcp.workers.dev/mcp` as a custom connector in claude.ai / Claude Desktop, and as a custom MCP server in ChatGPT. The client opens our `/sign-in` page: choose **Create account** the first time, then **Allow** on the consent page.
 
 ## Test results
 
@@ -159,3 +159,17 @@ This code was **drafted by AI (Claude)** and tested only in Claude's Linux sandb
 - [ ] Read `migrations/0001_better_auth.sql` and find the `organization`, `member` and `oauthConsent` tables.
 - [ ] Try the optional SSO part of the step yourself if you have time (not done here).
 - [ ] Record the project defence in your own words and add the link at the top of this file.
+
+## Live test in the clients (2 Dec 2026)
+
+- **Claude:** connector with "Sign in now". The Stockroom sign-in and consent pages opened, then `create_note` saved "Rate check" and `list_company_members` returned one member, the signed-in user, as **admin** (`claude.png`, email blurred).
+- **ChatGPT desktop:** Settings > Plugins > MCPs, Streamable HTTP, then **Authenticate** (browser sign-in with the same account, "Authentication complete"). Before signing in, ChatGPT reported the tools as unavailable, which is the 401 working. After sign-in it saved a second "Rate check" note and listed the same admin member (`chatgpt.png`, email blurred).
+- **Same user, same company:** `list_notes` afterwards showed both notes (18:54 UTC from Claude, 19:02 UTC from ChatGPT), because both apps act for the same user and company (`org:<orgId>:user:<userId>:note:` keys).
+- **Registration method:** this server offers only Dynamic Client Registration (no `@better-auth/cimd`), so both apps registered with **DCR**.
+
+## Reflection
+
+
+- What I learned: The server must take the user and company from the verified token, then reload the role from D1 on every request so membership changes apply right away.
+- What was hard, and how I got past it: Wrangler crashed with “ZodLazy is not a constructor” even though tests passed. Loading the worker with a dynamic import fixed startup, and signing in through both clients took a few tries.
+- What I will learn next on my own: I will learn how SAML SSO can connect to this MCP authentication flow.

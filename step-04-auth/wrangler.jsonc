@@ -12,21 +12,23 @@
   // Create the namespace with: npx wrangler kv namespace create NOTES
   // then paste the id it prints below (an id is not a secret).
   "kv_namespaces": [
-    { "binding": "NOTES", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+    { "binding": "NOTES", "id": "88b8c9449ec14dec845d0efb42247ba1" }
   ],
   // D1 holds ONLY auth data (users, sessions, companies, members, OAuth
-  // clients and keys). Create it with: npx wrangler d1 create learn-mcp-step-04-auth
-  // then paste the database_id below (an id is not a secret).
+  // clients and keys). This database is SHARED with step 05, and its tables
+  // are created by step 05's migrations, so do NOT run
+  // `wrangler d1 migrations apply ... --remote` from this folder.
+  // (An id is not a secret.)
   "d1_databases": [
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-04-auth",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "b14cec53-72f8-4e8e-8871-acf73e5a1604",
       "migrations_dir": "migrations"
     }
   ],
   // Not secret: the public address of this Worker. Change it to your
   // workers.dev URL before deploying. BETTER_AUTH_SECRET is a secret and is
   // set with `npx wrangler secret put BETTER_AUTH_SECRET` (and in .dev.vars).
-  "vars": { "BETTER_AUTH_URL": "http://localhost:8787", "AUTH_RATE_LIMIT": "on" }
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-04.asadullah-mcp.workers.dev", "AUTH_RATE_LIMIT": "on" }
 }
