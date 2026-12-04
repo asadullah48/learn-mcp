@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import * as z from "zod";
 import { env } from "cloudflare:workers";
 import { DatabaseNotConfigured, forTenant, TenantRouteError } from "./db";
@@ -8,12 +9,15 @@ import { EmbeddingError } from "./embed";
 import { addPolicyDocument, findProducts, searchPolicy } from "./policies";
 import { MAX_DOCUMENT_CHARS, MAX_RULES, PolicyFormatError } from "./retrieval";
 import type { TenantContext } from "./tenant";
+import { registerWidgets, WIDGETS } from "./widgets";
 import {
   answerQuestion,
   compareDesigns,
   COMPARISONS,
   createOrder,
   describeSchema,
+  FORM_CHOICE_LIMIT,
+  formChoices,
   listOrders,
   QUESTION_HELP,
   QUESTIONS,
@@ -77,7 +81,10 @@ export interface ServerOptions {
 
 export function createServer(options: ServerOptions): McpServer {
   const { tenant } = options;
-  const server = new McpServer({ name: "learn-mcp-step-08", version: "1.0.0" });
+  const server = new McpServer({ name: "learn-mcp-step-09", version: "1.0.0" });
+
+  // Step 9: the widgets (ui:// resources) that three tools below point at.
+  registerWidgets(server);
 
   server.registerTool(
     "describe_schema",
@@ -174,12 +181,15 @@ export function createServer(options: ServerOptions): McpServer {
     },
   );
 
-  server.registerTool(
+  // Step 9: registerAppTool is registerTool plus a pointer to a widget
+  // (_meta.ui.resourceUri). The text result stays, for chat apps without widgets.
+  registerAppTool(
+    server,
     "list_orders",
     {
       title: "List orders",
       description:
-        "List the company's orders, newest first, with date, customer, city, number of lines and total. Use this when the user wants to see or browse orders. Filter by date range, part of a customer name, or part of a product name. Returns at most `limit` orders; if `nextCursor` is present, pass it back as `cursor` to get the next page.",
+        "List the company's orders, newest first, with date, customer, city, number of lines and total, shown to the user as an interactive orders TABLE. Use this when the user wants to see, browse, find or check individual orders (for example 'show me last week's orders' or 'orders from Noor Traders'). Do not use it for totals or trends (use get_sales_summary) or to create an order (use open_order_form or create_order). Filter by date range, part of a customer name, or part of a product name. Returns at most `limit` orders; if `nextCursor` is present, pass it back as `cursor` to get the next page.",
       inputSchema: z.object({
         from: isoDate.optional().describe("First order date to include, YYYY-MM-DD."),
         to: isoDate.optional().describe("Last order date to include, YYYY-MM-DD."),
@@ -202,6 +212,7 @@ export function createServer(options: ServerOptions): McpServer {
         ),
         nextCursor: z.string().optional(),
       }),
+      _meta: { ui: { resourceUri: WIDGETS.ordersTable.uri } },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => {
@@ -220,18 +231,20 @@ export function createServer(options: ServerOptions): McpServer {
     },
   );
 
-  server.registerTool(
+  registerAppTool(
+    server,
     "get_sales_summary",
     {
       title: "Sales summary",
       description:
-        "Total sales for the company grouped by month, product or customer (at most 50 groups), optionally for a date range. Use this for overviews like 'sales by month this year' or 'which customers bought the most'.",
+        "Total sales for the company grouped by month, product or customer (at most 50 groups), optionally for a date range, shown to the user as a bar CHART. Use this for totals, trends and comparisons, such as 'chart my sales by month this year', 'how are sales trending' or 'which customers bought the most'. Do not use it to list individual orders (use list_orders).",
       inputSchema: z.object({
         group_by: z.enum(SUMMARY_GROUPS).describe("Group totals by month, product or customer."),
         from: isoDate.optional().describe("First order date to include, YYYY-MM-DD."),
         to: isoDate.optional().describe("Last order date to include, YYYY-MM-DD."),
       }),
       outputSchema: z.object({ group_by: z.string(), rows: z.array(row) }),
+      _meta: { ui: { resourceUri: WIDGETS.salesChart.uri } },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ group_by, from, to }) => {
@@ -251,7 +264,7 @@ export function createServer(options: ServerOptions): McpServer {
     {
       title: "Create an order",
       description:
-        "Record a new sales order for an existing customer, with one or more products and quantities. Each line is priced at the product's current list price. Use this only when the user clearly asks to create or record an order; confirm the customer and items with the user first if anything is unclear. The order and all its lines are saved together, or not at all.",
+        "Record a new sales order for an existing customer, with one or more products and quantities. Each line is priced at the product's current list price. Use this only when the user clearly asks to create or record an order and has named the customer and items; confirm them with the user first if anything is unclear. If the user wants to fill in an order themselves, or has not said what to order, call open_order_form instead. The order form widget also calls this tool when the user presses Create order. The order and all its lines are saved together, or not at all.",
       inputSchema: z.object({
         customer: z
           .string()
@@ -295,6 +308,39 @@ export function createServer(options: ServerOptions): McpServer {
         );
         const text = `Created order ${order.order_ref} for ${order.customer} on ${order.order_date}: ${order.lines.length} lines, total ${order.total}.`;
         return { content: [{ type: "text", text }], structuredContent: order };
+      } catch (err) {
+        return databaseError(err, tenant);
+      }
+    },
+  );
+
+  // Step 9: opens the OrderForm widget. It only READS the customer and product
+  // names the form offers; the form itself saves through create_order above,
+  // which checks the company and prices every line again on the server.
+  registerAppTool(
+    server,
+    "open_order_form",
+    {
+      title: "Open the order form",
+      description:
+        "Show the user an interactive ORDER FORM to create a new sales order: they choose a customer and products with quantities, then press Create order, which saves it with create_order. Use this when the user wants to enter, place or start a new order themselves, for example 'I want to place an order' or 'open the order form'. If the user has already named the customer and every item, you may call create_order directly instead. This tool itself changes nothing.",
+      inputSchema: z.object({}),
+      outputSchema: z.object({
+        customers: z.array(z.object({ name: z.string(), city: z.string() })),
+        products: z.array(z.object({ name: z.string(), list_price: z.number() })),
+        truncated: z.boolean(),
+      }),
+      _meta: { ui: { resourceUri: WIDGETS.orderForm.uri } },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async () => {
+      try {
+        const choices = await forTenant(env, tenant, (db) => formChoices(db, tenant.orgId));
+        const text =
+          `The order form is open with ${choices.customers.length} customers and ${choices.products.length} products` +
+          (choices.truncated ? ` (only the first ${FORM_CHOICE_LIMIT} of each are offered).` : ".") +
+          " The user fills it in and presses Create order. If this chat app shows no form, ask the user for the customer and items, then call create_order.";
+        return { content: [{ type: "text", text }], structuredContent: choices };
       } catch (err) {
         return databaseError(err, tenant);
       }

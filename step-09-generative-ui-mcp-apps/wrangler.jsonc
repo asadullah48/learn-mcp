@@ -1,22 +1,22 @@
 {
-  // Wrangler config for step 08. Each step deploys as its own Worker with its
+  // Wrangler config for step 09. Each step deploys as its own Worker with its
   // own resources, so earlier steps stay live while they are graded.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "learn-mcp-step-08",
+  "name": "learn-mcp-step-09",
   "main": "src/index.ts",
   // No nodejs_compat flag: Node.js compatibility is on by default for dates
   // from 2026-08-04 (the pg driver needs it, and gets it).
   "compatibility_date": "2026-12-04",
   "observability": { "enabled": true },
-  // D1 holds ONLY auth data. Step 8 has its OWN auth database and its own
+  // D1 holds ONLY auth data. Step 9 has its OWN auth database and its own
   // BETTER_AUTH_SECRET ("Copying a step" in AGENTS.md), so nothing here can
   // break steps 4 to 7. Create it, then paste the id it prints:
-  //   npx wrangler d1 create learn-mcp-step-08-auth
+  //   npx wrangler d1 create learn-mcp-step-09-auth
   "d1_databases": [
     {
       "binding": "AUTH_DB",
-      "database_name": "learn-mcp-step-08-auth",
-      "database_id": "79d98d30-43dd-405f-ab02-235fce69e878",
+      "database_name": "learn-mcp-step-09-auth",
+      "database_id": "bf90f286-e1aa-4092-8a9d-f9551c5de34a",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,15 +31,17 @@
   // Locally, `npm run dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
   // from the .env file instead.
   "hyperdrive": [
+    // Step 9 adds no migration, so it shares step 8's Neon branch and step 8's
+    // two Hyperdrive configs (caching already off). See NOTES.md.
     { "binding": "HYPERDRIVE", "id": "66d4aaa2ee47403eac12d14b422a3762" },
     { "binding": "HYPERDRIVE_ENTERPRISE", "id": "e03b9e4fb55246169769315314b3bac0" }
   ],
   // Per-company settings cache (key org:<orgId>:settings). KV can be up to a
   // minute stale in other locations, which is fine for settings; the source of
   // truth is Neon. Create it, then paste the id:
-  //   npx wrangler kv namespace create learn-mcp-step-08-settings
+  //   npx wrangler kv namespace create learn-mcp-step-09-settings
   "kv_namespaces": [
-    { "binding": "SETTINGS_KV", "id": "38dab20ab90a401183ddfa4aae99f6bc" }
+    { "binding": "SETTINGS_KV", "id": "d93e84197617499cbb47761724368e9e" }
   ],
   // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
   // search_sales_policy embeds the question, add_policy_document embeds new
@@ -50,7 +52,7 @@
   // valid for this exact address). .dev.vars sets http://localhost:8787 for
   // `npm run dev`. BETTER_AUTH_SECRET is a secret.
   "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-08.asadullah-mcp.workers.dev",
+    "BETTER_AUTH_URL": "https://learn-mcp-step-09.asadullah-mcp.workers.dev",
     "AUTH_RATE_LIMIT": "on",
     // "bge-m3" (the real model) or "test" (offline test embedder, tests only).
     "EMBEDDER": "bge-m3"

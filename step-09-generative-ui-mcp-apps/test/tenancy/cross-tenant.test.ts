@@ -111,6 +111,8 @@ describe.skipIf(!hasTestDb)("step 08 cross-tenant suite (shared + dedicated)", (
     ["get_company_settings", {}],
     ["list_my_companies", {}],
     ["list_company_members", {}],
+    // Step 9: the order form widget's choices (customers and products).
+    ["open_order_form", {}],
   ];
 
   it.each(readTools)("A can't see B through %s, and B can't see A", async (tool, args) => {
@@ -122,6 +124,18 @@ describe.skipIf(!hasTestDb)("step 08 cross-tenant suite (shared + dedicated)", (
     expect(textOf(b.body)).not.toContain(A_MARKER);
     expect(textOf(b.body)).not.toContain(orgA);
     expect(textOf(b.body)).not.toContain(ali.email);
+  });
+
+  it("the order form (step 9) offers each company only its own customers", async () => {
+    const a = await callTool("open_order_form", {}, bearer(tokenA));
+    expect(a.body.result.isError).toBeFalsy();
+    const aNames = a.body.result.structuredContent.customers.map((c: { name: string }) => c.name);
+    expect(aNames).toContain(A_MARKER);
+    expect(aNames).not.toContain(B_MARKER);
+    const b = await callTool("open_order_form", {}, bearer(tokenB));
+    const bNames = b.body.result.structuredContent.customers.map((c: { name: string }) => c.name);
+    expect(bNames).toContain(B_MARKER);
+    expect(bNames).not.toContain(A_MARKER);
   });
 
   it("a guessed order (a forged cursor, or B's customer name) returns nothing of B", async () => {
@@ -140,11 +154,24 @@ describe.skipIf(!hasTestDb)("step 08 cross-tenant suite (shared + dedicated)", (
     expect(textOf(res.body)).not.toContain("SO-B-ONLY");
   });
 
-  it("no resource or prompt can leak another company (the server lists none)", async () => {
-    for (const method of ["resources/list", "resources/templates/list", "prompts/list"]) {
+  it("no resource or prompt can leak another company (only the static step 9 widgets are listed)", async () => {
+    for (const method of ["resources/templates/list", "prompts/list"]) {
       const res = await mcp(method, {}, bearer(tokenA));
-      const items = res.body.result?.resources ?? res.body.result?.resourceTemplates ?? res.body.result?.prompts ?? [];
+      const items = res.body.result?.resourceTemplates ?? res.body.result?.prompts ?? [];
       expect(items, method).toEqual([]);
+    }
+    // Step 9: the only resources are the three ui:// widgets. They are static
+    // HTML, the same bytes for every company, with no company data inside.
+    const listA = await mcp("resources/list", {}, bearer(tokenA));
+    const listB = await mcp("resources/list", {}, bearer(tokenB));
+    expect(listA.body.result.resources).toEqual(listB.body.result.resources);
+    for (const r of listA.body.result.resources) {
+      expect(r.uri).toMatch(/^ui:\/\/stockroom\//);
+      const a = await mcp("resources/read", { uri: r.uri }, bearer(tokenA));
+      const b = await mcp("resources/read", { uri: r.uri }, bearer(tokenB));
+      expect(a.body.result.contents[0].text).toBe(b.body.result.contents[0].text);
+      expect(textOf(a.body)).not.toContain(orgB);
+      expect(textOf(a.body)).not.toContain(B_MARKER);
     }
     const read = await mcp("resources/read", { uri: `stockroom://org/${orgB}/orders` }, bearer(tokenA));
     expect(textOf(read.body)).not.toContain("SO-B-ONLY");

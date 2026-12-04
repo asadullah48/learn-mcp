@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 // The D1 migrations are read here and applied in test/setup.ts.
 //
 // Database tests need a THROWAWAY Postgres (for example a Neon branch named
-// step-08-test), read from .env:
+// step-09-test), read from .env:
 //   TEST_DATABASE_URL      the OWNER role: runs migrations, writes fixtures,
 //                          and inspects the catalog
 //   TEST_APP_DATABASE_URL  the CONNECTOR role stockroom_app: what the Worker's

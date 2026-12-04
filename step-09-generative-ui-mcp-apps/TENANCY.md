@@ -1,4 +1,4 @@
-# TENANCY.md: how Stockroom keeps companies apart (step 7, extended in step 8)
+# TENANCY.md: how Stockroom keeps companies apart (step 7, extended in steps 8 and 9)
 
 This is the decision record for multi-tenancy in the step 7 server. Stockroom's
 customers are small distributors and retailers. Each one is a **company**
@@ -74,7 +74,10 @@ reconnects and picks it. `list_my_companies` says so.
 | `add_policy_document` (step 8, admin) | Upserts `policy_documents`, replaces its `policy_passages` in ONE transaction | `forTenant()`; `org_id` comes from the context, never the input; RLS `WITH CHECK` refuses a row for another company |
 | Workers AI (`AI` binding, bge-m3) | Receives the question or rule text to embed | Gets text only, never an org id; nothing is stored there |
 | `npm run embed` (owner script) | Writes passages and product embeddings | Owner bypasses RLS, so every statement names `org_id = $1` explicitly |
-| Resources and prompts | None registered in this step | The suite checks the lists are empty and `resources/read` is refused |
+| Resources (step 9) | Three `ui://stockroom/*.html` widgets (OrdersTable, SalesChart, OrderForm) | Static HTML, the same bytes for every company, no data inside; the suite checks A and B read identical text and that no other URI (such as `stockroom://org/<B>/orders`) can be read |
+| `open_order_form` (step 9) | Customer names and cities, product names and prices, for the form | `forTenant()` plus `org_id = $1`; at most 100 of each |
+| Widget call-backs (step 9) | OrderForm calls `create_order`; OrdersTable calls `list_orders` with a cursor | Through the host to `/mcp` with the user's own token, so the same tenant context and checks run; the widget never sends a company id |
+| Prompts | None registered | The suite checks the list is empty |
 | Logs | Database and routing errors | Each line starts with `org:<orgId> request:<requestId>`; no rows or SQL are logged |
 | Later steps | Durable Object names, queue messages, Workflow params, tasks, events | `tenantObjectName(tenant)` and `tenantEnvelope(tenant)` are ready in `src/tenant.ts` and unit-tested |
 
@@ -149,15 +152,15 @@ to reach the other:
 | Admin removes themselves | Refused |
 | Unit tests: `tenantKey`, `tenantObjectName`, `tenantEnvelope`, route memo, frozen context | Pass |
 
-Full run in the sandbox (PostgreSQL 16 with pgvector, two databases), 4 Dec 2026:
+Step 9 run in the sandbox (PostgreSQL 16 with pgvector, two databases), 4 Dec 2026:
 
-- **With the test databases:** 10 files, **124 passed, 1 skipped (125)**. The
+- **With the test databases:** 11 files, **137 passed, 1 skipped (138)**. The
   skipped test is the "database not connected" message, which only runs
   without a database.
-- **Without a database:** 6 passed and 4 skipped files, **34 passed, 91 skipped
-  (125)**.
-- `npm run typecheck`: no errors. `npm run check:queries`: every query on a
-  business table filters by company. `npm run eval:retrieval` (test
-  embedder): found 8/10, abstained 2/2, at the baseline.
+- **Without a database:** 7 passed and 4 skipped files, **41 passed, 97 skipped
+  (138)**.
+- `npm run typecheck` (Worker and widgets): no errors. `npm run check:queries`:
+  every query on a business table filters by company. `npm run eval:retrieval`
+  (test embedder): found 8/10, abstained 2/2, at the baseline.
 
 Your own run on Windows and against Neon goes in NOTES.md.

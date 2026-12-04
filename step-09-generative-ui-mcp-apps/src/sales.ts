@@ -359,6 +359,36 @@ export async function salesSummary(
 }
 
 // ---------------------------------------------------------------------------
+// Step 9: the choices the OrderForm widget offers (open_order_form)
+// ---------------------------------------------------------------------------
+
+export interface FormChoices {
+  customers: Array<{ name: string; city: string }>;
+  products: Array<{ name: string; list_price: number }>;
+  truncated: boolean;
+}
+
+/** At most this many customers and products, to keep the tool result small. */
+export const FORM_CHOICE_LIMIT = 100;
+
+/** The company's customers and products, by name, for the order form. */
+export async function formChoices(db: Client, orgId: string): Promise<FormChoices> {
+  const customers = await db.query<{ name: string; city: string }>(
+    `select name, city from customers where org_id = $1 order by name, city limit ${FORM_CHOICE_LIMIT + 1}`,
+    [orgId],
+  );
+  const products = await db.query<{ name: string; list_price: number }>(
+    `select name, list_price::float8 as list_price from products where org_id = $1 order by name limit ${FORM_CHOICE_LIMIT + 1}`,
+    [orgId],
+  );
+  return {
+    customers: customers.rows.slice(0, FORM_CHOICE_LIMIT),
+    products: products.rows.slice(0, FORM_CHOICE_LIMIT),
+    truncated: customers.rows.length > FORM_CHOICE_LIMIT || products.rows.length > FORM_CHOICE_LIMIT,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Step 6: create_order, one transaction (forTenant opened it)
 // ---------------------------------------------------------------------------
 

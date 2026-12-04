@@ -34,7 +34,7 @@ export default {
           authorization_servers: [`${origin}/api/auth`],
           scopes_supported: MCP_SCOPES,
           bearer_methods_supported: ["header"],
-          resource_name: "Stockroom sales (learn-mcp step 08)",
+          resource_name: "Stockroom sales (learn-mcp step 09)",
         },
         { headers: { "access-control-allow-origin": "*" } },
       );
@@ -80,7 +80,7 @@ export default {
     }
 
     if (url.pathname === "/") {
-      return new Response("learn-mcp step 08: the MCP endpoint is at /mcp (sign-in required)\n", {
+      return new Response("learn-mcp step 09: the MCP endpoint is at /mcp (sign-in required)\n", {
         headers: { "content-type": "text/plain; charset=utf-8" },
       });
     }

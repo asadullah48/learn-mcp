@@ -30,6 +30,7 @@ describe("step 08 sales tools (no database needed)", () => {
       "list_company_members",
       "list_my_companies",
       "list_orders",
+      "open_order_form",
       "remove_member",
       "search_sales_policy",
       "update_company_settings",
