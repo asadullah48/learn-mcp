@@ -1,0 +1,39 @@
+{
+  "name": "learn-mcp-step-07",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types --strict-vars=false && tsc",
+    "test": "node scripts/check-query-scope.mjs && vitest run",
+    "check:queries": "node scripts/check-query-scope.mjs",
+    "role:create": "node --env-file=.env scripts/create-connector-role.mjs",
+    "migrate": "node --env-file=.env scripts/migrate.mjs",
+    "migrate:all": "node --env-file=.env scripts/migrate-all.mjs",
+    "tenant:set": "node --env-file=.env scripts/set-tenant-tier.mjs",
+    "seed:mine": "node --env-file=.env scripts/seed-my-company.mjs"
+  },
+  "dependencies": {
+    "@better-auth/oauth-provider": "1.7.29",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.1",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.1"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true,
+    "core-js-pure": false
+  }
+}
