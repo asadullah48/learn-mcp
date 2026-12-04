@@ -1,0 +1,44 @@
+# Step 8: retrieval quality and tenant isolation in CI.
+# Runs offline: the TEST embedder (no Workers AI, no secrets) and no database,
+# so the database tests are skipped here and run on your own test branch.
+# It fails if retrieval drops below evals/baseline.json, if a business query
+# loses its org_id filter, or if any unit test or the typecheck fails.
+name: step-08 retrieval
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Every business query filters by company
+        run: npm run check:queries
+      - name: Retrieval question set (test embedder, must meet the baseline)
+        run: npm run eval:retrieval
+      - name: Tests (no database)
+        run: npx vitest run
