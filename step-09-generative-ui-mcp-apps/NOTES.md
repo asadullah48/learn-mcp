@@ -51,7 +51,7 @@ New packages (pinned): `@modelcontextprotocol/ext-apps` 2.0.4, `react` and
 | Claude's sandbox | `npm run typecheck` | no errors (Worker and widgets) |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; 5,223 KiB, 1,062 KiB gzipped |
 | Your PC, no database | `npm test` | 7 files passed, 4 skipped; **41 passed, 97 skipped (138)** (Windows, 4 Dec 2026) |
-| Claude and ChatGPT | manual checklist below | (fill in) |
+| Claude and ChatGPT | manual checklist below | chart widget renders in both; isolation confirmed with two companies (4 Dec 2026) |
 
 The 1 skipped test with a database is the "database not connected" message,
 which only runs without one. The 13 new tests: 11 in `widgets.test.ts`, plus
@@ -101,21 +101,38 @@ npm run deploy
 For each client, connect the step 9 `/mcp` URL as a custom connector, sign in
 as company A in one and company B in the other, then check:
 
-- [ ] Rendering: each prompt above shows its widget, not only text
+- [x] Rendering: each prompt above shows its widget, not only text
+      (all three in Codex; the sales chart in Claude and in ChatGPT)
 - [ ] Theming: switch the app between light and dark; text stays readable
+      (only dark mode tried so far)
 - [ ] Callbacks: Load more adds rows; Create order saves and shows "Order saved"
+      (Create order saved WEB-B89CD854 and it was at the top of the orders
+      table; Load more not checked yet)
 - [ ] Error state: in the form, pick nothing and check the button stays off;
       ask for orders in a date range with no orders and check "No orders match"
-- [ ] Tenant isolation: company A's form lists only A's customers, and B's only B's
+      (seen before seeding: empty company showed "No orders match" and the
+      Create order button stayed off)
+- [x] Tenant isolation: pass. Both companies were seeded with the same data
+      (48 orders, 100 lines). Then order WEB-B89CD854 (Hassan Traders, 1,680,
+      2026-12-04) was created in the +a company. Claude's chart (+a) shows a
+      2026-12 bar of 1,680 and a total of 1,149,850; ChatGPT's chart (+b) ends
+      at 2026-11 with a total of 1,148,170, so the other company's order is
+      not visible.
 - [ ] Text fallback: if a client shows no widget, the text answer is still useful
-- [ ] Note any difference between clients here: (fill in)
+- [x] Differences between clients: Claude shows the widget in a card with an
+      "Unverified" badge and the tool name (`get_sales_summary`). The ChatGPT
+      desktop app (Codex mode) shows "Worked for Ns" and "Hide Sales summary".
+      ChatGPT labelled the totals "PKR" on its own; the tool returns no
+      currency, so that label is the model's guess. An extra Codex recording
+      (step09.mp4) showed all three widgets (chart, order form, orders table
+      with Load more).
 
 ## Screenshots and tag
 
-- Save a real screenshot of a widget in Claude as `claude.png` and in ChatGPT as
-  `chatgpt.png` in this folder. **The `claude.png` and `chatgpt.png` here now are
-  copies of the step 8 screenshots** (Claude copied them by mistake); replace
-  both before you tag.
+- `claude.png` (Claude, +a company "Asadullah Shafique's company"
+  `5kbGHHa55VNq2spSLDO4z4YldrJEQhCn`) and `chatgpt.png` (ChatGPT desktop app,
+  +b company "Asad's company" `5Yp3ThxgS9vkSnxYbJkLYyWIRFQEeyGt`), both taken
+  4 Dec 2026, both cropped to the Sales by month chart.
 - After you commit, tag `step-09-done` in GitHub Desktop (History, right-click
   the commit, Create Tag…, then Push origin).
 
