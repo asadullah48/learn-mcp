@@ -39,3 +39,11 @@ Honest note: the code in this step was drafted by AI (Claude). I review each cha
 I have not yet studied every part in depth. Before my defence I will study:
 
 - (list the parts you can't yet explain in your own words)
+
+## Reflection
+
+Three lines in your own words (this section stays last):
+
+- What I learned:
+- What was hard, and how I got past it:
+- What I will learn next on my own:

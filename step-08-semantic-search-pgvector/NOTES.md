@@ -40,7 +40,7 @@ Tools (15): the 12 from step 7, plus
 | Sandbox, no database | `npm test` | **34 passed, 91 skipped (125)** |
 | Sandbox | `npm run typecheck` | no errors |
 | My Windows PC, no database | `npm test` | **34 passed, 91 skipped (125)**, 4 Dec 2026 |
-| GitHub Actions | step-08 retrieval workflow | runs on the first push of this step (add the run link here) |
+| GitHub Actions | step-08 retrieval workflow | **passed** on 02e6de6, 4 Dec 2026: https://github.com/asadullah48/learn-mcp/actions/runs/47283604288 |
 
 The 1 skipped test with a database is the "database not connected" message,
 which only runs without one.

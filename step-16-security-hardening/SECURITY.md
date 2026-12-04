@@ -18,7 +18,7 @@ until its test passes.
 - A signed-in user of company A trying to reach company B
 - A member trying to act above their role (staff acting as admin)
 - A removed or demoted user whose background job is still running
-- Text inside data (order notes, CSV imports, events) trying to instruct the model
+- Text inside data that outsiders can write (customer and product names from CSV imports, display names, events) trying to instruct the model
 - A token issued for another server, replayed here
 - Anyone on the internet sending large or malformed requests
 
@@ -37,7 +37,7 @@ skills, elicitation retries, queue consumers, Workflow steps, tasks, events, aut
 | R4 | Old confirmation accepted much later | Expiry of 300 s by default, 600 s maximum | "refuses an expired confirmation" | Proven (unit) |
 | R5 | Same user reuses one confirmation twice within its expiry | Not fixed yet: the state is stateless. Option: store used nonces in a Durable Object | none yet | Open (known limit) |
 | R6 | Token for another server (wrong audience) accepted | to do after step 15 code | to do | Not started |
-| R7 | Injected instruction in an order note causes a write | to do | to do | Not started |
+| R7 | Injected instruction in outsider-written text (a customer or product name from a CSV import, a display name) causes a write | to do | to do | Not started |
 | R8 | Removed or demoted user's background job still acts | to do | to do | Not started |
 | R9 | Secrets appear in logs, errors or tool results | to do | to do | Not started |
 | R10 | Oversized or malformed input | to do | to do | Not started |

@@ -29,16 +29,15 @@ Save real screenshots in this folder as `step-21-capstone-mcp-app/claude.png` an
 `step-21-capstone-mcp-app/chatgpt.png`, showing your product's main screens chosen from intent. Crop out anything private. Claude
 never creates or edits these.
 
-## Required-reading paragraph (outline only, you write it)
+## Required reading (you write this paragraph)
 
-From the teacher feedback. Claude has written headings only. Write the paragraph
-yourself, in your own words, after you have done the reading. Do not ask Claude to
-write it.
+Read [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/)
+and the three pages after it. Then write one short paragraph, in your own words,
+that answers:
 
-- Which lessons or docs you read for the capstone (name them)
-- The one idea from them that changed your design, and where it shows in your code
-- One thing you disagree with or would do differently, and why
-- What you still don't fully understand (this goes in "To learn later" too)
+- Which service would you sell first?
+- To whom?
+- At what price per result?
 
 My paragraph:
 (you write this)
@@ -60,3 +59,11 @@ Honest note: the code in this step was drafted by AI (Claude). I review each cha
 I have not yet studied every part in depth. Before my defence I will study:
 
 - (list the parts you can't yet explain in your own words)
+
+## Reflection
+
+Three lines in your own words (this section stays last):
+
+- What I learned:
+- What was hard, and how I got past it:
+- What I will learn next on my own:

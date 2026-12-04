@@ -155,3 +155,9 @@ The SQL, code, tests and notes in this step were drafted by AI (Claude) and test
 - Run `npm install`, `npm run typecheck` and `npm test` on Windows and write your own numbers above.
 - Read `src/sales.ts` and explain one question's SQL line by line, including why `org_id = $1` appears in every join.
 - Deploy, connect from Claude and ChatGPT, and take the screenshots yourself.
+
+## Reflection
+
+What I learned: Normalizing the sales sheet separates customer, product, order, and order-line facts; the order line keeps the price actually charged.
+What was hard: I caught that I had run migrations on the production branch by mistake, so I kept those tables there, checked the connection host carefully, and verified the later dev-branch migration and anomaly queries.
+What I would do differently: I would confirm the branch and host before every migration, starting with the dev branch before touching production.

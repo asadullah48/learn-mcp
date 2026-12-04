@@ -29,6 +29,17 @@ Save real screenshots in this folder as `step-17-testing-and-observability/claud
 `step-17-testing-and-observability/chatgpt.png`, showing passing CI, your eval results, and a trace of a tool call. Crop out anything private. Claude
 never creates or edits these.
 
+## Architecture check
+
+`ARCHITECTURE.md` (the server's boundaries, each rule decided by you) and
+`scripts/check-architecture.sh` (run in CI) live in this folder.
+
+Failure the check printed for my deliberate driver import (paste the real output):
+
+```
+(not run yet)
+```
+
 ## CI location
 
 GitHub only runs workflows from `.github/workflows/` at the repo root. The draft
@@ -40,3 +51,11 @@ Honest note: the code in this step was drafted by AI (Claude). I review each cha
 I have not yet studied every part in depth. Before my defence I will study:
 
 - (list the parts you can't yet explain in your own words)
+
+## Reflection
+
+Three lines in your own words (this section stays last):
+
+- What I learned:
+- What was hard, and how I got past it:
+- What I will learn next on my own:

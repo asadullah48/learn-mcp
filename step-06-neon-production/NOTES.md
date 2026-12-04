@@ -147,3 +147,9 @@ The SQL, code, tests and notes in this step were drafted by AI (Claude) and test
 - Explain why two Workers sharing one auth database must share BETTER_AUTH_SECRET.
 - Plant one bug myself and watch a test fail.
 - Read `createOrder` and explain why the whole order is one transaction.
+
+## Reflection
+
+What I learned: Row-level security adds a database check behind the company filter in each query, and the Worker needs a role that cannot bypass that check.
+What was hard: The Neon console role had BYPASSRLS and broader permissions than the Worker needed, so I replaced it with the restricted role script and checked the role and isolation tests.
+What I would do differently: I would check role permissions before connecting it to the Worker and keep database passwords out of commands that might print them; if a password leaks, I would rotate it right away.
