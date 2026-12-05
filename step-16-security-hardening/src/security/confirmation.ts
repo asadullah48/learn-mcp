@@ -3,110 +3,116 @@
  *
  * Why this exists: the server is stateless, so when a tool asks the user to
  * confirm, the context of that confirmation travels to the client and comes
- * back on the retry (`requestState` for elicitation, or a confirmation token
- * for the two-call fallback). Anything the client sends back can be changed,
- * so we sign it with an HMAC key that only the server knows, and bind it to:
- *   - the company (orgId) and user (userId) from the VERIFIED token, never tool input
- *   - the tool name
- *   - a SHA-256 hash of the tool's business arguments
- *   - a short expiry
- * A retry is refused if any of these differ, so a confirmation cannot be
- * replayed by another user, another company, for another tool, or for
- * different arguments.
+ * back on the retry: `requestState` for an elicitation, or a confirmation
+ * token for the two-call fallback. Anything the client sends back can be
+ * changed, so it is sealed with an HMAC key only the server knows.
  *
- * Known limit: a stateless token can be reused until it expires by the SAME
- * user for the SAME call. Keep the expiry short; single use would need a
- * store such as a Durable Object (see SECURITY.md).
+ * The sealing, expiry and constant-time check come from MCP SDK v2's
+ * createRequestStateCodec. The codec only binds what WE give it, so this file
+ * decides exactly what goes in:
+ *   - bind():   the company (orgId) and user (userId) from the VERIFIED token.
+ *               State minted for one person in one company is refused for
+ *               anyone else (the codec answers "bind").
+ *   - payload:  the purpose (elicitation or two-call), the tool name, a
+ *               SHA-256 hash of the tool's business arguments, and the word
+ *               the user must type. The codec signs it, so the client can read
+ *               it but not change it. checkPayload() compares it with the
+ *               CURRENT call.
+ *   - expiry:   5 minutes (TTL_SECONDS).
  *
- * Uses only Web Crypto, so it runs in Workers and in Node 20+ with no
- * dependencies.
+ * Known limit: the state is not single-use. The SAME user can replay it for
+ * the SAME call until it expires. The actions it guards are idempotent
+ * (removing an already-removed member, clearing an empty draft), so a replay
+ * changes nothing more. See SECURITY.md (R5).
  */
+import { createRequestStateCodec, type RequestStateCodec, type ServerContext } from "@modelcontextprotocol/server";
 
-/** Who is confirming what. orgId and userId must come from the tenant context. */
-export interface ConfirmationBinding {
+export const TTL_SECONDS = 300;
+
+/** Who is confirming, from the tenant context (never from tool input). */
+export interface Principal {
   orgId: string;
   userId: string;
-  tool: string;
-  /** The tool's business arguments, WITHOUT the confirmation fields themselves. */
-  args: unknown;
 }
 
-/** Elicitation requestState and two-call tokens are not interchangeable. */
 export type ConfirmationPurpose = "elicitation" | "two-call";
+
+/** What the codec signs. Readable by the client, so no secrets in here. */
+export interface ConfirmationPayload {
+  v: 1;
+  purpose: ConfirmationPurpose;
+  tool: string;
+  /** base64url SHA-256 of the canonical JSON of the business arguments. */
+  args: string;
+  /** What the user must type to confirm (an email, an order number, a word). */
+  word: string;
+}
+
+/** The current call, to compare a payload against. */
+export interface ConfirmationCall {
+  tool: string;
+  /** The business arguments only, WITHOUT confirmationToken / confirmWord. */
+  args: unknown;
+}
 
 export type ConfirmationRefusal =
   | "missing"
   | "malformed"
   | "bad_signature"
-  | "wrong_purpose"
   | "expired"
-  | "wrong_company"
-  | "wrong_user"
+  | "wrong_person"
+  | "wrong_purpose"
   | "wrong_tool"
   | "args_changed"
-  | "word_mismatch";
+  | "word_mismatch"
+  | "declined"
+  | "not_configured";
 
-export type ConfirmationResult =
-  | { ok: true }
-  | { ok: false; reason: ConfirmationRefusal; message: string };
+export type ConfirmationResult = { ok: true } | { ok: false; reason: ConfirmationRefusal; message: string };
 
-interface SealedPayload {
-  v: 1;
-  p: ConfirmationPurpose;
-  o: string; // orgId
-  u: string; // userId
-  t: string; // tool
-  a: string; // base64url SHA-256 of canonical args
-  exp: number; // unix seconds
-  n: string; // random nonce, so two seals are never identical
-}
-
-export const DEFAULT_TTL_SECONDS = 300;
-export const MAX_TTL_SECONDS = 600;
-/** 32 bytes is the minimum we accept for an HMAC-SHA256 key. */
-export const MIN_KEY_BYTES = 32;
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-// Messages are safe to show to the model: they never echo the token or the key.
+// Messages are safe to show to the model: they never echo the state or the key.
 const MESSAGES: Record<ConfirmationRefusal, string> = {
-  missing: "This action needs confirmation. Ask the user to confirm, then retry with the confirmation.",
-  malformed: "The confirmation is not valid. Ask the user to confirm again.",
-  bad_signature: "The confirmation is not valid. Ask the user to confirm again.",
-  wrong_purpose: "The confirmation is not valid for this kind of request. Ask the user to confirm again.",
-  expired: "The confirmation has expired. Ask the user to confirm again.",
-  wrong_company: "This confirmation belongs to a different company and was refused.",
-  wrong_user: "This confirmation belongs to a different user and was refused.",
-  wrong_tool: "This confirmation was given for a different action and was refused.",
-  args_changed: "The action changed after the user confirmed it. Ask the user to confirm the new action.",
-  word_mismatch: "The confirmation word does not match. Ask the user to type it exactly.",
+  missing: "This action needs confirmation. Nothing was changed.",
+  malformed: "The confirmation is not valid. Nothing was changed. Start again without a confirmation token.",
+  bad_signature: "The confirmation is not valid. Nothing was changed. Start again without a confirmation token.",
+  expired: "The confirmation has expired. Nothing was changed. Start again without a confirmation token.",
+  wrong_person: "This confirmation was given by a different person or company and was refused. Nothing was changed.",
+  wrong_purpose: "The confirmation is not valid for this kind of request. Nothing was changed.",
+  wrong_tool: "This confirmation was given for a different action and was refused. Nothing was changed.",
+  args_changed: "The action changed after the user confirmed it. Nothing was changed. Ask the user to confirm the new action.",
+  word_mismatch: "The confirmation word does not match, so nothing was changed. Ask the user to type it exactly.",
+  declined: "The user did not confirm, so nothing was changed.",
+  not_configured: "Confirmations are not set up on this server (CONFIRM_HMAC_KEY is missing), so nothing was changed. Tell the user to contact the Stockroom team.",
 };
 
-function refuse(reason: ConfirmationRefusal): ConfirmationResult {
+export function refuse(reason: ConfirmationRefusal): { ok: false; reason: ConfirmationRefusal; message: string } {
   return { ok: false, reason, message: MESSAGES[reason] };
 }
 
-// ---------- encoding helpers ----------
-
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
-  if (!/^[A-Za-z0-9_-]*$/.test(text)) return null;
-  const padded = text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4);
+/**
+ * The codec for one request. Returns null when no key is configured, so the
+ * destructive tools fail closed (they refuse) instead of running unconfirmed.
+ * The SDK throws a RangeError for a key shorter than 32 bytes: also a
+ * configuration error, and also fail closed.
+ */
+export function createConfirmationCodec(key: string | undefined, principal: Principal): RequestStateCodec<ConfirmationPayload> | null {
+  if (!key) return null;
   try {
-    const binary = atob(padded);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  } catch {
+    return createRequestStateCodec<ConfirmationPayload>({
+      key,
+      ttlSeconds: TTL_SECONDS,
+      // Bound to the company AND the user from the verified token. The NUL
+      // separator stops "a" + "bc" from matching "ab" + "c". The codec stores
+      // only an HMAC of this string, never the ids themselves.
+      bind: () => `org:${principal.orgId}\u0000user:${principal.userId}`,
+    });
+  } catch (err) {
+    console.error("confirmation codec not created:", err instanceof Error ? err.message : String(err));
     return null;
   }
 }
+
+// ---------- argument hashing ----------
 
 /**
  * JSON with object keys sorted at every level, so {a,b} and {b,a} hash the
@@ -115,12 +121,9 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") {
     const s = JSON.stringify(value);
-    // JSON.stringify(undefined) is undefined; treat it as null so the hash is defined.
     return s === undefined ? "null" : s;
   }
-  if (Array.isArray(value)) {
-    return "[" + value.map((item) => canonicalJson(item)).join(",") + "]";
-  }
+  if (Array.isArray(value)) return "[" + value.map((item) => canonicalJson(item)).join(",") + "]";
   const record = value as Record<string, unknown>;
   const keys = Object.keys(record)
     .filter((k) => record[k] !== undefined)
@@ -128,177 +131,90 @@ export function canonicalJson(value: unknown): string {
   return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalJson(record[k])).join(",") + "}";
 }
 
-async function hashArgs(args: unknown): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(canonicalJson(args)));
-  return toBase64Url(new Uint8Array(digest));
+export async function hashArgs(args: unknown): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalJson(args)));
+  let binary = "";
+  for (const b of new Uint8Array(digest)) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-async function importKey(secret: string): Promise<CryptoKey> {
-  const raw = encoder.encode(secret);
-  if (raw.byteLength < MIN_KEY_BYTES) {
-    // A configuration error, not a user error: fail loudly so it is fixed before deploy.
-    throw new Error(`CONFIRM_HMAC_KEY must be at least ${MIN_KEY_BYTES} bytes`);
-  }
-  return crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
+// ---------- mint and check ----------
 
-function nowSeconds(now?: number): number {
-  return Math.floor((now ?? Date.now()) / 1000);
-}
-
-// ---------- seal and open ----------
-
-export interface SealOptions {
-  purpose: ConfirmationPurpose;
-  ttlSeconds?: number;
-  /** Milliseconds since epoch; tests pass this to control time. */
-  now?: number;
-}
-
-/** Create the sealed state to send to the client. Format: base64url(payload).base64url(hmac). */
-export async function sealConfirmation(
-  secret: string,
-  binding: ConfirmationBinding,
-  options: SealOptions,
+export async function mintConfirmation(
+  codec: RequestStateCodec<ConfirmationPayload>,
+  ctx: ServerContext,
+  purpose: ConfirmationPurpose,
+  call: ConfirmationCall,
+  word: string,
 ): Promise<string> {
-  const ttl = options.ttlSeconds ?? DEFAULT_TTL_SECONDS;
-  if (!Number.isInteger(ttl) || ttl <= 0 || ttl > MAX_TTL_SECONDS) {
-    throw new Error(`ttlSeconds must be an integer from 1 to ${MAX_TTL_SECONDS}`);
-  }
-  const nonce = new Uint8Array(16);
-  crypto.getRandomValues(nonce);
-  const payload: SealedPayload = {
-    v: 1,
-    p: options.purpose,
-    o: binding.orgId,
-    u: binding.userId,
-    t: binding.tool,
-    a: await hashArgs(binding.args),
-    exp: nowSeconds(options.now) + ttl,
-    n: toBase64Url(nonce),
-  };
-  const body = toBase64Url(encoder.encode(JSON.stringify(payload)));
-  const key = await importKey(secret);
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
-  return `${body}.${toBase64Url(new Uint8Array(signature))}`;
+  const payload: ConfirmationPayload = { v: 1, purpose, tool: call.tool, args: await hashArgs(call.args), word };
+  return codec.mint(payload, ctx);
 }
 
-export interface OpenOptions {
-  purpose: ConfirmationPurpose;
-  now?: number;
-}
-
-function isPayload(value: unknown): value is SealedPayload {
+function isPayload(value: unknown): value is ConfirmationPayload {
   if (value === null || typeof value !== "object") return false;
   const p = value as Record<string, unknown>;
   return (
     p.v === 1 &&
-    (p.p === "elicitation" || p.p === "two-call") &&
-    typeof p.o === "string" &&
-    typeof p.u === "string" &&
-    typeof p.t === "string" &&
-    typeof p.a === "string" &&
-    typeof p.exp === "number" &&
-    typeof p.n === "string"
+    (p.purpose === "elicitation" || p.purpose === "two-call") &&
+    typeof p.tool === "string" &&
+    typeof p.args === "string" &&
+    typeof p.word === "string"
   );
 }
 
 /**
- * Check sealed state sent back by the client against the CURRENT call.
- * The signature is checked first, so nothing inside an unsigned payload is trusted.
+ * Compares a payload the codec has ALREADY verified (signature, expiry and
+ * person) with the current call: same purpose, same tool, same arguments.
  */
-export async function openConfirmation(
-  secret: string,
-  sealed: string | undefined | null,
-  binding: ConfirmationBinding,
-  options: OpenOptions,
-): Promise<ConfirmationResult> {
-  if (sealed === undefined || sealed === null || sealed === "") return refuse("missing");
-  if (sealed.length > 4096) return refuse("malformed");
-
-  const parts = sealed.split(".");
-  if (parts.length !== 2) return refuse("malformed");
-  const [body, sig] = parts as [string, string];
-  const sigBytes = fromBase64Url(sig);
-  const bodyBytes = fromBase64Url(body);
-  if (!sigBytes || !bodyBytes) return refuse("malformed");
-
-  const key = await importKey(secret);
-  // crypto.subtle.verify compares in constant time.
-  const valid = await crypto.subtle.verify("HMAC", key, sigBytes, encoder.encode(body));
-  if (!valid) return refuse("bad_signature");
-
-  let payload: unknown;
-  try {
-    payload = JSON.parse(decoder.decode(bodyBytes));
-  } catch {
-    return refuse("malformed");
-  }
+export async function checkPayload(payload: unknown, purpose: ConfirmationPurpose, call: ConfirmationCall): Promise<ConfirmationResult> {
   if (!isPayload(payload)) return refuse("malformed");
-
-  if (payload.p !== options.purpose) return refuse("wrong_purpose");
-  if (nowSeconds(options.now) > payload.exp) return refuse("expired");
-  if (payload.o !== binding.orgId) return refuse("wrong_company");
-  if (payload.u !== binding.userId) return refuse("wrong_user");
-  if (payload.t !== binding.tool) return refuse("wrong_tool");
-  if (payload.a !== (await hashArgs(binding.args))) return refuse("args_changed");
+  if (payload.purpose !== purpose) return refuse("wrong_purpose");
+  if (payload.tool !== call.tool) return refuse("wrong_tool");
+  if (payload.args !== (await hashArgs(call.args))) return refuse("args_changed");
   return { ok: true };
+}
+
+/** The codec throws a fixed reason code; map it to ours. */
+function refusalFromCodec(err: unknown): ConfirmationRefusal {
+  const code = err instanceof Error ? err.message : "";
+  if (code === "expired") return "expired";
+  if (code === "bind") return "wrong_person";
+  if (code === "mac") return "bad_signature";
+  return "malformed";
+}
+
+/**
+ * Opens a two-call confirmation token: verifies it with the codec (signature,
+ * expiry, company and user), then checks it was made for THIS call.
+ * Returns the payload so the caller can check the typed word.
+ */
+export async function openTwoCallToken(
+  codec: RequestStateCodec<ConfirmationPayload>,
+  ctx: ServerContext,
+  token: string | undefined,
+  call: ConfirmationCall,
+): Promise<{ ok: true; payload: ConfirmationPayload } | { ok: false; reason: ConfirmationRefusal; message: string }> {
+  if (!token) return refuse("missing");
+  let payload: ConfirmationPayload;
+  try {
+    payload = await codec.verify(token, ctx);
+  } catch (err) {
+    return refuse(refusalFromCodec(err));
+  }
+  const checked = await checkPayload(payload, "two-call", call);
+  if (!checked.ok) return checked;
+  return { ok: true, payload };
 }
 
 // ---------- typed confirmation ----------
 
 /**
- * The user types the order number (or the word the tool names) to confirm.
+ * The user types the email, order number or word the tool names.
  * Trims spaces and ignores case; everything else must match exactly.
  */
 export function typedConfirmationMatches(expected: string, typed: unknown): boolean {
   if (typeof typed !== "string") return false;
-  return typed.trim().toLowerCase() === expected.trim().toLowerCase() && expected.trim() !== "";
-}
-
-// ---------- two-call fallback ----------
-
-/** What the first call returns to a client without elicitation. */
-export interface TwoCallChallenge {
-  status: "confirmation_required";
-  /** Plain words: exactly what will happen. Shown to the user by the model. */
-  summary: string;
-  /** What the user must type (order number or the named word). */
-  confirmWord: string;
-  /** Send this back unchanged as `confirmationToken` on the second call. */
-  confirmationToken: string;
-  expiresInSeconds: number;
-}
-
-export async function createTwoCallChallenge(
-  secret: string,
-  binding: ConfirmationBinding,
-  summary: string,
-  confirmWord: string,
-  options: { ttlSeconds?: number; now?: number } = {},
-): Promise<TwoCallChallenge> {
-  const ttl = options.ttlSeconds ?? DEFAULT_TTL_SECONDS;
-  const confirmationToken = await sealConfirmation(secret, binding, {
-    purpose: "two-call",
-    ttlSeconds: ttl,
-    now: options.now,
-  });
-  return { status: "confirmation_required", summary, confirmWord, confirmationToken, expiresInSeconds: ttl };
-}
-
-/** Second call: the token must be valid for THIS call, and the typed word must match. */
-export async function verifyTwoCallConfirmation(
-  secret: string,
-  binding: ConfirmationBinding,
-  confirmationToken: string | undefined,
-  expectedWord: string,
-  typedWord: unknown,
-  options: { now?: number } = {},
-): Promise<ConfirmationResult> {
-  const result = await openConfirmation(secret, confirmationToken, binding, { purpose: "two-call", now: options.now });
-  if (!result.ok) return result;
-  if (!typedConfirmationMatches(expectedWord, typedWord)) {
-    return refuse("word_mismatch");
-  }
-  return { ok: true };
+  const want = expected.trim().toLowerCase();
+  return want !== "" && typed.trim().toLowerCase() === want;
 }

@@ -1,0 +1,17 @@
+{
+  "about": "Step 8 retrieval question set. Six questions per company: five the policies answer (expected document and rule) and one they don't (abstain). Questions are in a salesperson's own words, not copied from the rules. Run: npm run eval:retrieval (test embedder, as in CI) or npm run eval:retrieval -- --real (bge-m3 on Workers AI).",
+  "questions": [
+    { "company": "a", "question": "How much discount can I give a customer without asking anyone?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "a", "question": "Can a shop send back ice packs they bought from us last week?", "expect": { "document": "returns", "line": 3 } },
+    { "company": "a", "question": "Does a brand new customer have to pay before we deliver?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "company": "a", "question": "Is there an extra charge when a customer pays an invoice late?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "company": "a", "question": "How many days does a customer have to return unopened goods?", "expect": { "document": "returns", "line": 1 } },
+    { "company": "a", "question": "What is the wifi password for the head office?", "expect": "abstain" },
+    { "company": "b", "question": "What is the biggest discount I can give without approval?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "b", "question": "Do hospitals and clinics get a special discount?", "expect": { "document": "discounts", "line": 3 } },
+    { "company": "b", "question": "If we approve a refund, does the customer get cash back?", "expect": { "document": "returns", "line": 4 } },
+    { "company": "b", "question": "How long can a government hospital take to pay our invoice?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "company": "b", "question": "What happens to a customer account that is overdue by more than a month?", "expect": { "document": "credit-terms", "line": 5 } },
+    { "company": "b", "question": "Who won the cricket match yesterday?", "expect": "abstain" }
+  ]
+}

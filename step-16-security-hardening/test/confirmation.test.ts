@@ -1,183 +1,167 @@
-// Tests for the sealed confirmation (step 16). Each refusal in SECURITY.md has a test here.
-import { describe, expect, it } from "vitest";
+// Step 16: unit tests for the sealed confirmation (src/security/confirmation.ts).
+// The sealing is MCP SDK v2's createRequestStateCodec; these tests prove that
+// what WE bind and put in the payload refuses every replay SECURITY.md lists.
+// No database needed.
+import type { ServerContext } from "@modelcontextprotocol/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   canonicalJson,
-  createTwoCallChallenge,
-  openConfirmation,
-  sealConfirmation,
+  checkPayload,
+  createConfirmationCodec,
+  mintConfirmation,
+  openTwoCallToken,
+  TTL_SECONDS,
   typedConfirmationMatches,
-  verifyTwoCallConfirmation,
-  type ConfirmationBinding,
+  type ConfirmationCall,
 } from "../src/security/confirmation";
 
-// Test-only key. The real one is a Wrangler secret (CONFIRM_HMAC_KEY).
+// Test-only keys. The real one is a Wrangler secret (CONFIRM_HMAC_KEY).
 const KEY = "test-only-key-0123456789abcdef-0123456789";
 const OTHER_KEY = "another-test-key-0123456789abcdef-012345";
-const NOW = Date.UTC(2026, 11, 1, 12, 0, 0);
 
-const cancelOrder: ConfirmationBinding = {
-  orgId: "org_acme",
-  userId: "user_ali",
-  tool: "cancel_order",
-  args: { orderNumber: "SO-1042", reason: "customer request" },
-};
+// bind() reads the principal from the closure, so the ctx is not used.
+const ctx = {} as ServerContext;
 
-async function seal(binding = cancelOrder, now = NOW) {
-  return sealConfirmation(KEY, binding, { purpose: "elicitation", now });
+const ali = { orgId: "org_acme", userId: "user_ali" };
+const sara = { orgId: "org_acme", userId: "user_sara" }; // same company, other user
+const bob = { orgId: "org_globex", userId: "user_bob" }; // other company
+const aliInGlobex = { orgId: "org_globex", userId: "user_ali" }; // same user id, other company
+
+const removeCarl: ConfirmationCall = { tool: "remove_member", args: { email: "carl@acme.test" } };
+
+function codecFor(principal: { orgId: string; userId: string }, key = KEY) {
+  const codec = createConfirmationCodec(key, principal);
+  if (!codec) throw new Error("codec not created");
+  return codec;
 }
 
-describe("sealed requestState", () => {
+afterEach(() => vi.restoreAllMocks());
+
+describe("sealed confirmation (createRequestStateCodec)", () => {
   it("accepts the same company, user, tool and arguments before expiry", async () => {
-    const state = await seal();
-    expect(await openConfirmation(KEY, state, cancelOrder, { purpose: "elicitation", now: NOW + 60_000 })).toEqual({ ok: true });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const opened = await openTwoCallToken(codecFor(ali), ctx, token, removeCarl);
+    expect(opened.ok).toBe(true);
   });
 
   it("does not care about argument key order", async () => {
-    const state = await seal();
-    const reordered = { ...cancelOrder, args: { reason: "customer request", orderNumber: "SO-1042" } };
-    const result = await openConfirmation(KEY, state, reordered, { purpose: "elicitation", now: NOW });
-    expect(result.ok).toBe(true);
+    const call = { tool: "t", args: { a: 1, b: 2 } };
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", call, "x");
+    const opened = await openTwoCallToken(codecFor(ali), ctx, token, { tool: "t", args: { b: 2, a: 1 } });
+    expect(opened.ok).toBe(true);
   });
 
   it("refuses changed arguments", async () => {
-    const state = await seal();
-    const changed = { ...cancelOrder, args: { orderNumber: "SO-9999", reason: "customer request" } };
-    const result = await openConfirmation(KEY, state, changed, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "args_changed" });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const opened = await openTwoCallToken(codecFor(ali), ctx, token, { tool: "remove_member", args: { email: "dana@acme.test" } });
+    expect(opened).toMatchObject({ ok: false, reason: "args_changed" });
   });
 
   it("refuses a different tool", async () => {
-    const state = await seal();
-    const result = await openConfirmation(KEY, state, { ...cancelOrder, tool: "delete_note" }, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_tool" });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const opened = await openTwoCallToken(codecFor(ali), ctx, token, { tool: "clear_draft", args: { email: "carl@acme.test" } });
+    expect(opened).toMatchObject({ ok: false, reason: "wrong_tool" });
   });
 
   it("refuses another user in the same company", async () => {
-    const state = await seal();
-    const result = await openConfirmation(KEY, state, { ...cancelOrder, userId: "user_sara" }, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_user" });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    expect(await openTwoCallToken(codecFor(sara), ctx, token, removeCarl)).toMatchObject({ ok: false, reason: "wrong_person" });
   });
 
   it("refuses a confirmation replayed by a user from another company", async () => {
-    const state = await seal();
-    const otherCompany = { ...cancelOrder, orgId: "org_globex", userId: "user_bob" };
-    const result = await openConfirmation(KEY, state, otherCompany, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_company" });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    expect(await openTwoCallToken(codecFor(bob), ctx, token, removeCarl)).toMatchObject({ ok: false, reason: "wrong_person" });
+  });
+
+  it("refuses the same user id acting in another company", async () => {
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    expect(await openTwoCallToken(codecFor(aliInGlobex), ctx, token, removeCarl)).toMatchObject({ ok: false, reason: "wrong_person" });
   });
 
   it("refuses an expired confirmation", async () => {
-    const state = await sealConfirmation(KEY, cancelOrder, { purpose: "elicitation", ttlSeconds: 60, now: NOW });
-    const result = await openConfirmation(KEY, state, cancelOrder, { purpose: "elicitation", now: NOW + 61_000 });
-    expect(result).toMatchObject({ ok: false, reason: "expired" });
+    const start = Date.now();
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    vi.spyOn(Date, "now").mockReturnValue(start + (TTL_SECONDS + 2) * 1000);
+    expect(await openTwoCallToken(codecFor(ali), ctx, token, removeCarl)).toMatchObject({ ok: false, reason: "expired" });
   });
 
-  it("refuses a missing confirmation", async () => {
-    for (const missing of [undefined, null, ""]) {
-      const result = await openConfirmation(KEY, missing, cancelOrder, { purpose: "elicitation", now: NOW });
-      expect(result).toMatchObject({ ok: false, reason: "missing" });
+  it("refuses a missing token", async () => {
+    expect(await openTwoCallToken(codecFor(ali), ctx, undefined, removeCarl)).toMatchObject({ ok: false, reason: "missing" });
+    expect(await openTwoCallToken(codecFor(ali), ctx, "", removeCarl)).toMatchObject({ ok: false, reason: "missing" });
+  });
+
+  it("refuses malformed tokens", async () => {
+    for (const bad of ["no-dot", "v1.", "x1.abc.def", "v1.abc.!!!"]) {
+      expect(await openTwoCallToken(codecFor(ali), ctx, bad, removeCarl)).toMatchObject({ ok: false });
     }
   });
 
-  it("refuses malformed state", async () => {
-    for (const bad of ["no-dot", "a.b.c", "abc.!!!", "x".repeat(5000)]) {
-      const result = await openConfirmation(KEY, bad, cancelOrder, { purpose: "elicitation", now: NOW });
-      expect(result).toMatchObject({ ok: false, reason: "malformed" });
-    }
-  });
-
-  it("refuses a payload edited by the client (for example a later expiry or another company)", async () => {
-    const state = await seal();
-    const [body, sig] = state.split(".") as [string, string];
-    const json = JSON.parse(atob(body.replace(/-/g, "+").replace(/_/g, "/")));
-    json.exp += 3600;
-    json.o = "org_globex";
-    const forgedBody = btoa(JSON.stringify(json)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const result = await openConfirmation(KEY, `${forgedBody}.${sig}`, cancelOrder, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "bad_signature" });
+  it("refuses a body edited by the client (for example a later expiry)", async () => {
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const dot = token.lastIndexOf(".");
+    const body = JSON.parse(atob(token.slice(3, dot).replace(/-/g, "+").replace(/_/g, "/")));
+    body.exp += 3600;
+    body.p.args = "anything";
+    const forged = btoa(JSON.stringify(body)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const opened = await openTwoCallToken(codecFor(ali), ctx, `v1.${forged}${token.slice(dot)}`, removeCarl);
+    expect(opened).toMatchObject({ ok: false, reason: "bad_signature" });
   });
 
   it("refuses an edited signature", async () => {
-    const state = await seal();
-    const [body, sig] = state.split(".") as [string, string];
-    const flipped = (sig[0] === "A" ? "B" : "A") + sig.slice(1);
-    const result = await openConfirmation(KEY, `${body}.${flipped}`, cancelOrder, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "bad_signature" });
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const last = token.at(-1) === "A" ? "B" : "A";
+    expect(await openTwoCallToken(codecFor(ali), ctx, token.slice(0, -1) + last, removeCarl)).toMatchObject({ ok: false });
   });
 
-  it("refuses state sealed with a different key (for example after key rotation)", async () => {
-    const state = await sealConfirmation(OTHER_KEY, cancelOrder, { purpose: "elicitation", now: NOW });
-    const result = await openConfirmation(KEY, state, cancelOrder, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "bad_signature" });
+  it("refuses a token sealed with another key (for example after rotation)", async () => {
+    const token = await mintConfirmation(codecFor(ali, OTHER_KEY), ctx, "two-call", removeCarl, "carl@acme.test");
+    expect(await openTwoCallToken(codecFor(ali), ctx, token, removeCarl)).toMatchObject({ ok: false, reason: "bad_signature" });
   });
 
-  it("does not accept a two-call token as elicitation state", async () => {
-    const token = await sealConfirmation(KEY, cancelOrder, { purpose: "two-call", now: NOW });
-    const result = await openConfirmation(KEY, token, cancelOrder, { purpose: "elicitation", now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_purpose" });
+  it("does not accept elicitation state as a two-call token", async () => {
+    const state = await mintConfirmation(codecFor(ali), ctx, "elicitation", removeCarl, "carl@acme.test");
+    expect(await openTwoCallToken(codecFor(ali), ctx, state, removeCarl)).toMatchObject({ ok: false, reason: "wrong_purpose" });
   });
 
-  it("never produces the same state twice", async () => {
-    expect(await seal()).not.toEqual(await seal());
+  it("checkPayload refuses a two-call payload used as elicitation state", async () => {
+    const codec = codecFor(ali);
+    const token = await mintConfirmation(codec, ctx, "two-call", removeCarl, "carl@acme.test");
+    const payload = await codec.verify(token, ctx);
+    expect(await checkPayload(payload, "elicitation", removeCarl)).toMatchObject({ ok: false, reason: "wrong_purpose" });
+    expect(await checkPayload({ nonsense: true }, "elicitation", removeCarl)).toMatchObject({ ok: false, reason: "malformed" });
   });
 
-  it("refuses a short key and an over-long expiry at seal time", async () => {
-    await expect(sealConfirmation("short", cancelOrder, { purpose: "elicitation" })).rejects.toThrow(/at least 32 bytes/);
-    await expect(sealConfirmation(KEY, cancelOrder, { purpose: "elicitation", ttlSeconds: 3600 })).rejects.toThrow(/ttlSeconds/);
+  it("fails closed without a key or with a key shorter than 32 bytes", () => {
+    expect(createConfirmationCodec(undefined, ali)).toBeNull();
+    expect(createConfirmationCodec("", ali)).toBeNull();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(createConfirmationCodec("short", ali)).toBeNull();
   });
 
-  it("refusal messages never include the state or the key", async () => {
-    const state = await seal();
-    const result = await openConfirmation(KEY, state, { ...cancelOrder, orgId: "org_globex" }, { purpose: "elicitation", now: NOW });
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.message).not.toContain(state);
-      expect(result.message).not.toContain(KEY);
-    }
+  it("refusal messages never include the token", async () => {
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const opened = await openTwoCallToken(codecFor(bob), ctx, token, removeCarl);
+    expect(opened.ok).toBe(false);
+    if (!opened.ok) expect(opened.message).not.toContain(token);
+  });
+
+  it("the token carries no raw company or user id (only an HMAC tag)", async () => {
+    const token = await mintConfirmation(codecFor(ali), ctx, "two-call", removeCarl, "carl@acme.test");
+    const body = atob(token.slice(3, token.lastIndexOf(".")).replace(/-/g, "+").replace(/_/g, "/"));
+    expect(body).not.toContain("org_acme");
+    expect(body).not.toContain("user_ali");
   });
 });
 
 describe("typed confirmation word", () => {
   it("matches ignoring case and outer spaces", () => {
-    expect(typedConfirmationMatches("SO-1042", "  so-1042 ")).toBe(true);
+    expect(typedConfirmationMatches("carl@acme.test", "  CARL@acme.test ")).toBe(true);
   });
 
   it("refuses a wrong word, a non-string and an empty expected word", () => {
-    expect(typedConfirmationMatches("SO-1042", "SO-1043")).toBe(false);
-    expect(typedConfirmationMatches("SO-1042", 1042)).toBe(false);
+    expect(typedConfirmationMatches("CLEAR", "yes")).toBe(false);
+    expect(typedConfirmationMatches("CLEAR", 1)).toBe(false);
     expect(typedConfirmationMatches("", "")).toBe(false);
-  });
-});
-
-describe("two-call fallback", () => {
-  it("first call returns a summary and token; second call with token and word succeeds", async () => {
-    const challenge = await createTwoCallChallenge(KEY, cancelOrder, "Cancel order SO-1042 for Acme.", "SO-1042", { now: NOW });
-    expect(challenge.status).toBe("confirmation_required");
-    const result = await verifyTwoCallConfirmation(KEY, cancelOrder, challenge.confirmationToken, "SO-1042", "SO-1042", { now: NOW });
-    expect(result).toEqual({ ok: true });
-  });
-
-  it("second call without the token is refused", async () => {
-    const result = await verifyTwoCallConfirmation(KEY, cancelOrder, undefined, "SO-1042", "SO-1042", { now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "missing" });
-  });
-
-  it("second call with the wrong word is refused", async () => {
-    const challenge = await createTwoCallChallenge(KEY, cancelOrder, "Cancel order SO-1042.", "SO-1042", { now: NOW });
-    const result = await verifyTwoCallConfirmation(KEY, cancelOrder, challenge.confirmationToken, "SO-1042", "yes", { now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "word_mismatch" });
-  });
-
-  it("a token from one company is refused for another company", async () => {
-    const challenge = await createTwoCallChallenge(KEY, cancelOrder, "Cancel order SO-1042.", "SO-1042", { now: NOW });
-    const otherCompany = { ...cancelOrder, orgId: "org_globex", userId: "user_bob" };
-    const result = await verifyTwoCallConfirmation(KEY, otherCompany, challenge.confirmationToken, "SO-1042", "SO-1042", { now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_company" });
-  });
-
-  it("an elicitation state cannot be used as a two-call token", async () => {
-    const state = await seal();
-    const result = await verifyTwoCallConfirmation(KEY, cancelOrder, state, "SO-1042", "SO-1042", { now: NOW });
-    expect(result).toMatchObject({ ok: false, reason: "wrong_purpose" });
   });
 });
 

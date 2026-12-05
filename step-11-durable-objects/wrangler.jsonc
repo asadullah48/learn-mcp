@@ -1,0 +1,64 @@
+{
+  // Wrangler config for step 11. Each step deploys as its own Worker with its
+  // own resources, so earlier steps stay live while they are graded.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-11",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default for dates
+  // from 2026-08-04 (the pg driver needs it, and gets it).
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth data. Step 11 has its OWN auth database and its own
+  // BETTER_AUTH_SECRET ("Copying a step" in AGENTS.md), so nothing here can
+  // break steps 4 to 7. Create it, then paste the id it prints:
+  //   npx wrangler d1 create learn-mcp-step-11-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-11-auth",
+      "database_id": "REPLACE-WITH-STEP-11-D1-ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Two Hyperdrive configs, both with query caching OFF and both connecting as
+  // the connector role stockroom_app (never the owner):
+  //   HYPERDRIVE             the SHARED tier: Neon branch step-11, database neondb.
+  //                          Most companies live here, kept apart by row-level security.
+  //   HYPERDRIVE_ENTERPRISE  the DEDICATED tier: database stockroom_enterprise on the
+  //                          same branch, used only by companies the tenants table
+  //                          sends there (see TENANCY.md).
+  // Create each with --caching-disabled, then paste the ids it prints.
+  // Locally, `npm run dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from the .env file instead.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "REPLACE-WITH-STEP-11-HYPERDRIVE-ID" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "REPLACE-WITH-STEP-11-HYPERDRIVE-ENTERPRISE-ID" }
+  ],
+  // Per-company settings cache (key org:<orgId>:settings). KV can be up to a
+  // minute stale in other locations, which is fine for settings; the source of
+  // truth is Neon. Create it, then paste the id:
+  //   npx wrangler kv namespace create learn-mcp-step-11-settings
+  "kv_namespaces": [
+    { "binding": "SETTINGS_KV", "id": "REPLACE-WITH-STEP-11-KV-ID" }
+  ],
+  // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
+  // search_sales_policy embeds the question, add_policy_document embeds new
+  // rules. No API token is needed inside the Worker: the binding is the auth.
+  // Tests never call it: they set EMBEDDER to "test" (see vitest.config.ts).
+  "ai": { "binding": "AI" },
+  // Step 11: one UserState Durable Object per signed-in user (draft order and
+  // rate limit). SQLite-backed storage, the default for new classes.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Not secret: the public address of this Worker (sign-in tokens are only
+  // valid for this exact address). .dev.vars sets http://localhost:8787 for
+  // `npm run dev`. BETTER_AUTH_SECRET is a secret.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-11.asadullah-mcp.workers.dev",
+    "AUTH_RATE_LIMIT": "on",
+    // "bge-m3" (the real model) or "test" (offline test embedder, tests only).
+    "EMBEDDER": "bge-m3"
+  }
+}

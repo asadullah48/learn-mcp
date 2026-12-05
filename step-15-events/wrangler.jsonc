@@ -1,0 +1,122 @@
+{
+  // Wrangler config for step 15. Each step deploys as its own Worker with its
+  // own resources, so earlier steps stay live while they are graded.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-15",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default for dates
+  // from 2026-08-04 (the pg driver needs it, and gets it).
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  // D1 holds ONLY auth data. Step 13 has its OWN auth database and its own
+  // BETTER_AUTH_SECRET ("Copying a step" in AGENTS.md), so nothing here can
+  // break steps 4 to 7. Create it, then paste the id it prints:
+  //   npx wrangler d1 create learn-mcp-step-15-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-15-auth",
+      "database_id": "REPLACE-WITH-STEP-15-D1-ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Two Hyperdrive configs, both with query caching OFF and both connecting as
+  // the connector role stockroom_app (never the owner):
+  //   HYPERDRIVE             the SHARED tier: Neon branch step-15, database neondb.
+  //                          Most companies live here, kept apart by row-level security.
+  //   HYPERDRIVE_ENTERPRISE  the DEDICATED tier: database stockroom_enterprise on the
+  //                          same branch, used only by companies the tenants table
+  //                          sends there (see TENANCY.md).
+  // Create each with --caching-disabled, then paste the ids it prints.
+  // Locally, `npm run dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from the .env file instead.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "REPLACE-WITH-STEP-15-HYPERDRIVE-ID" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "REPLACE-WITH-STEP-15-HYPERDRIVE-ENTERPRISE-ID" }
+  ],
+  // Per-company settings cache (key org:<orgId>:settings). KV can be up to a
+  // minute stale in other locations, which is fine for settings; the source of
+  // truth is Neon. Create it, then paste the id:
+  //   npx wrangler kv namespace create learn-mcp-step-15-settings
+  "kv_namespaces": [
+    { "binding": "SETTINGS_KV", "id": "REPLACE-WITH-STEP-15-KV-ID" }
+  ],
+  // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
+  // search_sales_policy embeds the question, add_policy_document embeds new
+  // rules. No API token is needed inside the Worker: the binding is the auth.
+  // Tests never call it: they set EMBEDDER to "test" (see vitest.config.ts).
+  "ai": { "binding": "AI" },
+  // Step 11: one UserState Durable Object per signed-in user (draft order and
+  // rate limit). SQLite-backed storage, the default for new classes.
+  // Step 15: one CompanyEvents object per company (named org:<orgId>) holds
+  // that company's webhook subscriptions. A new class needs a new migration tag.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] }
+  ],
+  // Step 12: background order imports. The step number in the queue names
+  // keeps later steps (which copy this file) from taking this step's
+  // messages: a queue has only one consumer. Create both first:
+  //   npx wrangler queues create learn-mcp-step-15-order-imports
+  //   npx wrangler queues create learn-mcp-step-15-order-imports-dlq
+  "queues": {
+    // bulk_import_orders sends to this queue (the PRODUCER binding).
+    // Step 15: create_order sends event ids to EVENTS after its commit.
+    //   npx wrangler queues create learn-mcp-step-15-events
+    //   npx wrangler queues create learn-mcp-step-15-events-dlq
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-15-order-imports" },
+      { "binding": "EVENTS", "queue": "learn-mcp-step-15-events" }
+    ],
+    "consumers": [
+      {
+        // This same Worker consumes it (src/worker.ts queue()).
+        "queue": "learn-mcp-step-15-order-imports",
+        "max_batch_size": 5, // up to 5 messages (250 rows) per call
+        "max_batch_timeout": 5, // or whatever arrived within 5 seconds
+        "max_retries": 3, // a failing message is tried 4 times in all...
+        "dead_letter_queue": "learn-mcp-step-15-order-imports-dlq" // ...then lands here
+      },
+      {
+        // Step 15: webhook delivery (src/event-delivery.ts). A message that
+        // keeps failing goes to the events DLQ, which has NO consumer: the
+        // event stays unpublished in the outbox, and the next publish after
+        // 5 minutes sends it again. A receiver that fails 12 times in a row
+        // loses its subscription, so this can't go on forever.
+        "queue": "learn-mcp-step-15-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-15-events-dlq"
+      },
+      {
+        // The dead-letter consumer marks those rows failed (never retried forever).
+        "queue": "learn-mcp-step-15-order-imports-dlq",
+        "max_batch_size": 5,
+        "max_retries": 3
+      }
+    ]
+  },
+  // Step 13: year-end sales reports as a durable Workflow. The class lives in
+  // src/report-workflow.ts and is exported from src/index.ts. Nothing to create
+  // by hand: the deploy registers the Workflow. The step number in the name
+  // keeps later steps (which copy this config) from sharing its runs.
+  "workflows": [
+    { "name": "learn-mcp-step-15-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }
+  ],
+  // Not secret: the public address of this Worker (sign-in tokens are only
+  // valid for this exact address). .dev.vars sets http://localhost:8787 for
+  // `npm run dev`. BETTER_AUTH_SECRET is a secret.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-15.asadullah-mcp.workers.dev",
+    "AUTH_RATE_LIMIT": "on",
+    // "bge-m3" (the real model) or "test" (offline test embedder, tests only).
+    "EMBEDDER": "bge-m3"
+  }
+}

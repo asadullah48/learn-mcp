@@ -1,0 +1,62 @@
+/*
+ * Shared look for every Stockroom widget.
+ * The host (Claude, ChatGPT) sends its own colours and fonts as --color-* and
+ * --font-* variables (useHostStyles writes them onto :root). The values after
+ * each comma are fallbacks for hosts that send none, with a dark set below.
+ */
+:root {
+  --ink: var(--color-text-primary, #16181d);
+  --sub: var(--color-text-secondary, #5a6270);
+  --line: var(--color-border-primary, #e3e6ea);
+  --panel: var(--color-background-secondary, #f6f7f9);
+  --accent: var(--color-text-info, #2563eb);
+  --danger: var(--color-text-danger, #b42318);
+  --ok: var(--color-text-success, #067647);
+  --radius: var(--border-radius-md, 8px);
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 14px;
+  color-scheme: light dark;
+}
+:root[data-theme="dark"] {
+  --ink: var(--color-text-primary, #eceff3);
+  --sub: var(--color-text-secondary, #a3aab5);
+  --line: var(--color-border-primary, #343a44);
+  --panel: var(--color-background-secondary, #1e2228);
+  --accent: var(--color-text-info, #7aa7ff);
+  --danger: var(--color-text-danger, #ff8a80);
+  --ok: var(--color-text-success, #6fdc9c);
+}
+html, body { margin: 0; background: transparent; color: var(--ink); }
+.wrap { padding: 12px; }
+h1 { font-size: 15px; margin: 0 0 8px; }
+.muted { color: var(--sub); }
+.error { color: var(--danger); }
+.ok { color: var(--ok); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--sub); font-weight: 600; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+button {
+  font: inherit; padding: 6px 12px; border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+select, input {
+  font: inherit; padding: 5px 8px; border-radius: var(--radius);
+  border: 1px solid var(--line); background: transparent; color: var(--ink);
+}
+label { display: block; font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bar { fill: var(--accent); }
+/* Screen-reader-only text (for the chart's data table). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Step 14: the report status card's step list and progress bar. */
+.steps { list-style: none; padding: 0; margin: 8px 0; }
+.steps li { padding: 2px 0; }
+.steps li.done::before { content: "✓ "; color: var(--ok); }
+.steps li.now::before { content: "● "; color: var(--accent); }
+.steps li.todo::before { content: "○ "; color: var(--sub); }
+.progress { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); }
