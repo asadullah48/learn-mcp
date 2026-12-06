@@ -1,5 +1,5 @@
-Live MCP URL: https://learn-mcp-step-12.asadullah-mcp.workers.dev/mcp (not deployed yet)
-Done when: (your words: what "done" means for this step)
+Live MCP URL: https://learn-mcp-step-12.asadullah-shafique.workers.dev/mcp
+Done when: an admin can queue a CSV import, check its status, save valid rows once, and see clear failures for bad rows, with retry and tenant-access tests passing.
 
 # Step 12 notes: background imports with Queues
 
@@ -63,8 +63,8 @@ No new npm packages.
 | Claude's sandbox | `npm run typecheck` | no errors |
 | Claude's sandbox | `npm run check:queries` | passed |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; `ORDER_IMPORTS` and `USER_STATE` bound; 5,334 KiB, 1,091 KiB gzipped |
-| Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | prompts below | (fill in) |
+| Your PC, Neon `step-11-test` (shared + dedicated) | `npm test` + `npm run typecheck` | 14 files, **178 passed, 1 skipped (179)**, 0 failed (`685.78s`); typecheck clean (Windows, 6 Dec 2026) |
+| Claude and ChatGPT | prompts below | ChatGPT: imported 12-row sample CSV (`dddb2b78-efbd-4c13-935b-ec6ea38b28a3`) → **8 done, 4 failed** with exact row 9–12 reasons (`chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` pending Tuesday weekly limit reset. |
 
 The tests catch the messages the tool sends, then run the consumer on those
 exact messages, so these cases are proven, not hoped for:
@@ -161,8 +161,8 @@ understand and test it myself:
   (for example a hash of the CSV per company, refused if seen in the last hour).
 - Queue or Workflow: why many independent batches suit a queue, and what step
   13 does differently.
-- I have not tested any real client yet. Run `npm test` on my PC and fill in
-  the table above.
+- ChatGPT imported the sample CSV; Claude has not been checked yet. After
+  Tuesday's limit reset, test Claude and add its screenshot.
 
 ## 5-minute lesson
 
@@ -176,6 +176,6 @@ person who started it is still allowed to.
 
 ## Reflection (three lines, in your own words)
 
-- What I learned: (write this yourself)
-- What was hard and how I got past it: (write this yourself)
-- What I will learn next on my own: (write this yourself)
+- What I learned: A queue lets the tool return while the import continues, and an at-least-once delivery can safely be repeated when each row is keyed by company, import and row number.
+- What was hard and how I got past it: I needed to separate a bad CSV row from a database failure. The sample import and its status made the row-level failures clear, while the tests check retries.
+- What I will learn next on my own: I want to learn how to monitor and safely recover failed queue messages from the dead-letter queue.

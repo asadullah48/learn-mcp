@@ -66,9 +66,12 @@ export default defineConfig(async () => {
     test: {
       globalSetup: ["./test/global-setup.ts"],
       setupFiles: ["./test/setup.ts"],
+      // Remote Neon tests share one branch and do sequential multi-row batches
+      // over WAN, so run files sequentially and allow 120 s when hasDb is true.
+      fileParallelism: !hasDb,
       // The OAuth flow does real key and password hashing, so allow more than 5 s.
-      testTimeout: 30_000,
-      hookTimeout: 30_000,
+      testTimeout: hasDb ? 120_000 : 30_000,
+      hookTimeout: hasDb ? 60_000 : 30_000,
     },
   };
 });
