@@ -16,7 +16,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-11-auth",
-      "database_id": "REPLACE-WITH-STEP-11-D1-ID",
+      "database_id": "fab8a2f6-a0d3-4336-bcb5-dcbf80b4fc71",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,15 +31,15 @@
   // Locally, `npm run dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
   // from the .env file instead.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "REPLACE-WITH-STEP-11-HYPERDRIVE-ID" },
-    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "REPLACE-WITH-STEP-11-HYPERDRIVE-ENTERPRISE-ID" }
+    { "binding": "HYPERDRIVE", "id": "89b1693b31af427e8a575e51015916e4" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "f92d868e39954efc95c05f9b613d46ef" }
   ],
   // Per-company settings cache (key org:<orgId>:settings). KV can be up to a
   // minute stale in other locations, which is fine for settings; the source of
   // truth is Neon. Create it, then paste the id:
   //   npx wrangler kv namespace create learn-mcp-step-11-settings
   "kv_namespaces": [
-    { "binding": "SETTINGS_KV", "id": "REPLACE-WITH-STEP-11-KV-ID" }
+    { "binding": "SETTINGS_KV", "id": "1766d15aa01443b5b1ae9c522598c995" }
   ],
   // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
   // search_sales_policy embeds the question, add_policy_document embeds new

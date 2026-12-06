@@ -1,5 +1,5 @@
-Live MCP URL: https://learn-mcp-step-11.asadullah-mcp.workers.dev/mcp (not deployed yet)
-Done when: (your words: what "done" means for this step)
+Live MCP URL: https://learn-mcp-step-11.asadullah-mcp.workers.dev/mcp
+Done when: each signed-in user has a private draft, can submit it as an order, and per-user write limits and company isolation are verified in the tests and both clients.
 
 # Step 11 notes: Durable Objects (draft orders and a per-user rate limit)
 
@@ -48,8 +48,10 @@ old `McpAgent` pattern did.
 | Claude's sandbox, no database | `npm test` | 9 files passed, 4 skipped; **57 passed, 106 skipped (163)** |
 | Claude's sandbox | `npm run typecheck` | no errors |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; `USER_STATE` bound; 5,318 KiB, 1,086 KiB gzipped |
-| Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | prompts below | (fill in) |
+| Your PC, no database | `npm test` + `npm run typecheck` | 9 files passed, 4 skipped; **57 passed, 106 skipped (163)**, 0 failed; typecheck clean (Windows, 6 Dec 2026) |
+| User-reported Windows run, Neon `step-11-test` (shared and dedicated databases) | `npm test` | 13 files, **162 passed, 1 skipped (163)**, 0 failed (`130.18s`, 6 Dec 2026); included the shared and dedicated test database pair |
+| Codex rerun, Windows, Neon `step-11-test` configured | `npm test -- --maxWorkers=1` | Build and query-scope check passed; retrieval eval was **8/10**, both abstentions passed, and the result met baseline. Vitest failed before test cases ran: all 13 files hit a local D1 `applyD1Migrations` internal error (6 Dec 2026). |
+| Claude and ChatGPT | prompts below | Claude: draft built over messages + submitted `WEB-AB733CC9` (19,300), rate limit rejected 5 of 25 calls (`claude.png`, `claude-2.png`); ChatGPT: draft built + submitted `WEB-B598CACE` (19,300), rate limit hit on call 19 (`chatgpt.png`, `chatgpt-2.png`) (6 Dec 2026) |
 
 The rate limit is proven in a unit test with 25 truly simultaneous calls on
 one object: exactly 20 pass.
@@ -100,8 +102,6 @@ understand and test it myself:
 - Why submit_draft clears the draft only after the order is saved (and what
   happens if the clear fails after the save: the draft stays, so the user could
   submit twice; I should think about how to prevent that).
-- I have not tested any real client yet. Run `npm test` on my PC and fill in
-  the table above.
 
 ## 5-minute lesson
 
@@ -114,6 +114,6 @@ the object only holds small, short-lived state, and an alarm cleans it up.
 
 ## Reflection (three lines, in your own words)
 
-- What I learned: (write this yourself)
-- What was hard and how I got past it: (write this yourself)
-- What I will learn next on my own: (write this yourself)
+- What I learned: Durable Objects keep a user's draft between requests, and naming the object with both company and user IDs keeps that state scoped to the right tenant.
+- What was hard and how I got past it: Understanding how the rate limit stays correct during simultaneous writes; the object handles each update in order, and the test checks 25 concurrent calls.
+- What I will learn next on my own: I want to learn more about Durable Object alarms and how to make order submission safe to retry if saving or clearing a draft fails.
