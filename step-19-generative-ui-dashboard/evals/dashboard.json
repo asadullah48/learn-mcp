@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "description": "Step 19: 20 realistic dashboard intents mapping natural language asks to Stockroom tools and widgets.",
+  "prompts": [
+    {
+      "id": "D01",
+      "role": "manager",
+      "prompt": "How did we do last quarter? Give me our revenue, order count, average order size, and target progress.",
+      "expectedTool": "get_sales_kpis",
+      "acceptedTools": ["get_sales_kpis"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "readOnly": true
+    },
+    {
+      "id": "D02",
+      "role": "manager",
+      "prompt": "Show our headline sales KPIs for 2026-10-01 to 2026-10-31 compared with the month before.",
+      "expectedTool": "get_sales_kpis",
+      "acceptedTools": ["get_sales_kpis"],
+      "expectedArgs": { "from": "2026-10-01", "to": "2026-10-31" },
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "readOnly": true
+    },
+    {
+      "id": "D03",
+      "role": "manager",
+      "prompt": "Chart our monthly sales trend since January 2026.",
+      "expectedTool": "get_sales_summary",
+      "acceptedTools": ["get_sales_summary"],
+      "expectedArgs": { "group_by": "month", "from": "2026-01-01" },
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "readOnly": true
+    },
+    {
+      "id": "D04",
+      "role": "manager",
+      "prompt": "Show a bar chart of our top products by revenue.",
+      "expectedTool": "get_sales_summary",
+      "acceptedTools": ["get_sales_summary"],
+      "expectedArgs": { "group_by": "product" },
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "readOnly": true
+    },
+    {
+      "id": "D05",
+      "role": "manager",
+      "prompt": "Compare our customers visually by total revenue.",
+      "expectedTool": "get_sales_summary",
+      "acceptedTools": ["get_sales_summary"],
+      "expectedArgs": { "group_by": "customer" },
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "readOnly": true
+    },
+    {
+      "id": "D06",
+      "role": "staff",
+      "prompt": "Open the interactive orders table for Al-Noor Pharmacy.",
+      "expectedTool": "list_orders",
+      "acceptedTools": ["list_orders"],
+      "expectedArgs": { "customer": "Al-Noor" },
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "D07",
+      "role": "staff",
+      "prompt": "Find all recent orders containing Cold Box.",
+      "expectedTool": "list_orders",
+      "acceptedTools": ["list_orders"],
+      "expectedArgs": { "product": "Cold Box" },
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "D08",
+      "role": "staff",
+      "prompt": "Let me create a new customer order using the order entry screen.",
+      "expectedTool": "open_order_form",
+      "acceptedTools": ["open_order_form"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/order-form.html",
+      "readOnly": true
+    },
+    {
+      "id": "D09",
+      "role": "manager",
+      "prompt": "Check the progress of my running sales report tasks.",
+      "expectedTool": "get_report_status",
+      "acceptedTools": ["get_report_status"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/task-status.html",
+      "readOnly": true
+    },
+    {
+      "id": "D10",
+      "role": "manager",
+      "prompt": "What is our monthly target progress right now?",
+      "expectedTool": "get_sales_kpis",
+      "acceptedTools": ["get_sales_kpis", "get_company_playbook"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "readOnly": true
+    },
+    {
+      "id": "D11",
+      "role": "staff",
+      "prompt": "Show our 15 newest sales orders.",
+      "expectedTool": "list_orders",
+      "acceptedTools": ["list_orders"],
+      "expectedArgs": { "limit": 15 },
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "D12",
+      "role": "staff",
+      "prompt": "Place an order for Sunrise Hospital: 3 Digital Fridge Thermometer.",
+      "expectedTool": "create_order",
+      "acceptedTools": ["create_order"],
+      "expectedArgs": { "customer": "Sunrise Hospital" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "D13",
+      "role": "manager",
+      "prompt": "Generate a 6-month executive report starting 2026-06.",
+      "expectedTool": "generate_sales_report",
+      "acceptedTools": ["generate_sales_report"],
+      "expectedArgs": { "from": "2026-06", "months": 6 },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "D14",
+      "role": "staff",
+      "prompt": "Which of our products help keep medical samples cold during shipping?",
+      "expectedTool": "find_products",
+      "acceptedTools": ["find_products"],
+      "expectedArgs": { "need": "cold" },
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D15",
+      "role": "staff",
+      "prompt": "What are the discount rules without manager approval?",
+      "expectedTool": "search_sales_policy",
+      "acceptedTools": ["search_sales_policy"],
+      "expectedArgs": { "question": "discount" },
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D16",
+      "role": "manager",
+      "prompt": "What happened recently in sales events?",
+      "expectedTool": "list_recent_events",
+      "acceptedTools": ["list_recent_events"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D17",
+      "role": "manager",
+      "prompt": "Who are the admins and members in my company?",
+      "expectedTool": "list_company_members",
+      "acceptedTools": ["list_company_members"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D18",
+      "role": "staff",
+      "prompt": "What is currently saved in my draft order?",
+      "expectedTool": "view_draft",
+      "acceptedTools": ["view_draft"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D19",
+      "role": "manager",
+      "prompt": "Check our company currency and sales threshold settings.",
+      "expectedTool": "get_company_settings",
+      "acceptedTools": ["get_company_settings"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "D20",
+      "role": "staff",
+      "prompt": "What is the weather forecast in Lahore today?",
+      "expectedTool": null,
+      "acceptedTools": [null],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    }
+  ]
+}

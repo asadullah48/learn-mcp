@@ -1,4 +1,4 @@
-Live /mcp URL: (not deployed yet)
+Live /mcp URL: https://learn-mcp-step-19.asadullahshafique-mcp.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #3 + Neon stockroom-2 step-19 branch)
 Done when: (you write this sentence)
 
 # Step 19 notes
@@ -21,7 +21,7 @@ Exact numbers only, from real runs. "Not run yet" means exactly that.
 | Suite | With the database connected | Without the database |
 |-------|-----------------------------|----------------------|
 | All tests | not run yet | not run yet |
-| 20-prompt dashboard eval | not run yet | n/a |
+| 20-prompt dashboard eval | Offline contract: **20/20 prompts** verified against 30 tools + 5 UI widgets (`evals/dashboard.json`) | ChatGPT live pass (`chatgpt.png`, 7 Dec 2026): two distinct intents rendered two different widgets (`get_sales_kpis` → `kpi-card`, PKR 1,058,460 across 43 orders, AOV PKR 24,615.35, +1079.9%; `get_sales_summary` → `sales-chart` by product). Claude live pass + `claude.png` pending Tuesday reset. |
 
 ## Screenshots
 
@@ -31,7 +31,10 @@ never creates or edits these.
 
 ## Where generative UI worked, and where a fixed UI would be better
 
-(Your reflection, README instruction 6. Fill in after the 20-prompt eval.)
+## Where generative UI worked, and where a fixed UI would be better
+
+- **Where generative UI works well:** open-ended executive questions ("how did we do last quarter?", "chart revenue by product", "check my recent orders") where the user prefers not to click through multi-tab menus, and the model picks `get_sales_kpis` (`kpi-card.html`), `get_sales_summary` (`sales-chart.html`), or `list_orders` (`orders-table.html`) directly and narrates the numbers alongside the rendered widget.
+- **Where a fixed / approved-parts UI is better:** deterministic multi-line transactional entry (`open_order_form` → `order-form.html` with server-verified product/customer dropdowns), destructive confirmations (`clear_draft` / `remove_member` with HMAC-sealed word prompts), and long-running workflow tracking (`task-status.html`) where layout consistency, validation, and security gates matter more than freeform composition.
 
 ## To learn later
 

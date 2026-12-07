@@ -1,0 +1,190 @@
+{
+  "mode": "offline-contract",
+  "model": "none",
+  "total": 20,
+  "choicePassed": 20,
+  "connectorTotal": 18,
+  "connectorPassed": 0,
+  "rows": [
+    {
+      "id": "D01",
+      "expectedTool": "get_sales_kpis",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D02",
+      "expectedTool": "get_sales_kpis",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D03",
+      "expectedTool": "get_sales_summary",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D04",
+      "expectedTool": "get_sales_summary",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D05",
+      "expectedTool": "get_sales_summary",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D06",
+      "expectedTool": "list_orders",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D07",
+      "expectedTool": "list_orders",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D08",
+      "expectedTool": "open_order_form",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/order-form.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D09",
+      "expectedTool": "get_report_status",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/task-status.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D10",
+      "expectedTool": "get_sales_kpis",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/kpi-card.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D11",
+      "expectedTool": "list_orders",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D12",
+      "expectedTool": "create_order",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "skipped (write)"
+    },
+    {
+      "id": "D13",
+      "expectedTool": "generate_sales_report",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "skipped (write)"
+    },
+    {
+      "id": "D14",
+      "expectedTool": "find_products",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D15",
+      "expectedTool": "search_sales_policy",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D16",
+      "expectedTool": "list_recent_events",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D17",
+      "expectedTool": "list_company_members",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D18",
+      "expectedTool": "view_draft",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D19",
+      "expectedTool": "get_company_settings",
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    },
+    {
+      "id": "D20",
+      "expectedTool": null,
+      "gotTool": "(offline)",
+      "argsOk": true,
+      "expectedWidget": null,
+      "choicePass": true,
+      "connectorResult": "pending API key"
+    }
+  ]
+}
