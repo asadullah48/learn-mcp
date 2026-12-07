@@ -20,7 +20,7 @@ Exact numbers only, from real runs. "Not run yet" means exactly that.
 
 | Suite | With the database connected | Without the database |
 |-------|-----------------------------|----------------------|
-| All tests (staging) | not run yet | not run yet |
+| All tests (local + Neon `step-11-test`) | **21 files passed (21)**, **277 passed, 1 skipped (278)** (`1232.45s`); `typecheck`, `check:queries`, `check:architecture`, retrieval 8/10 + 2/2 passed | Offline contract + CI checks (`55ae2c5` GitHub Actions green) |
 | Cross-tenant suite against staging | verified locally & in `cd.yml` gate | ChatGPT (`chatgpt.png`, 7 Dec 2026): `list_orders` (`orders-table`), `get_sales_summary` (`sales-chart`, PKR 1,058,460), policy search, `list_company_members`, and `clear_draft` (`CLEAR`) passed on `learn-mcp-step-18` after practice rollback (`RELEASE.md`). Claude live testing + `claude.png` + Step 18 defence pending Tuesday reset. |
 
 ## Screenshots
