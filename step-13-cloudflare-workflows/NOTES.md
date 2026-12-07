@@ -1,4 +1,4 @@
-Live MCP URL: https://learn-mcp-step-13.asadullah-mcp.workers.dev/mcp (not deployed yet)
+Live MCP URL: https://learn-mcp-step-13.asadullah-shafique.workers.dev/mcp
 Done when: (your words: what "done" means for this step)
 
 # Step 13 notes: durable jobs with Cloudflare Workflows
@@ -55,8 +55,8 @@ No new npm packages.
 | Claude's sandbox | `npm run typecheck` | no errors |
 | Claude's sandbox | `npm run check:queries` | passed |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; `SALES_REPORT`, `ORDER_IMPORTS` and `USER_STATE` bound; 5,355 KiB, 1,097 KiB gzipped |
-| Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | prompts below | (fill in) |
+| Your PC, Neon `step-11-test` (shared + dedicated) | `npm test` + `npm run typecheck` | 15 files, **190 passed, 1 skipped (191)**, 0 failed (`869.09s`); typecheck clean (Windows, 7 Dec 2026) |
+| Claude and ChatGPT | prompts below | ChatGPT: 2026 sales report workflow (`013079e8-d632-4655-a7c2-dc66f778e0c6`) ran through `start_sales_report` → `awaiting_approval` → `approve_report` → `published` (43 orders, revenue 1,058,460, `chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` pending Tuesday reset. |
 
 The tests run real Workflow instances with Cloudflare's test helpers
 (`introspectWorkflow`), which can make a step fail, send an event, or make a

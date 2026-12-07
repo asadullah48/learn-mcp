@@ -16,7 +16,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-13-auth",
-      "database_id": "REPLACE-WITH-STEP-13-D1-ID",
+      "database_id": "7e1506d1-a89d-435a-a089-28ab121e9bd0",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,15 +31,15 @@
   // Locally, `npm run dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
   // from the .env file instead.
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "REPLACE-WITH-STEP-13-HYPERDRIVE-ID" },
-    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "REPLACE-WITH-STEP-13-HYPERDRIVE-ENTERPRISE-ID" }
+    { "binding": "HYPERDRIVE", "id": "7a7962b8cf10439ab09269bb2ae2d7a7" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "74abe2796bc2458b80dab9c6400db724" }
   ],
   // Per-company settings cache (key org:<orgId>:settings). KV can be up to a
   // minute stale in other locations, which is fine for settings; the source of
   // truth is Neon. Create it, then paste the id:
   //   npx wrangler kv namespace create learn-mcp-step-13-settings
   "kv_namespaces": [
-    { "binding": "SETTINGS_KV", "id": "REPLACE-WITH-STEP-13-KV-ID" }
+    { "binding": "SETTINGS_KV", "id": "0370828b0d6d4dc3a16570d059eb6ed7" }
   ],
   // Workers AI, for embeddings (@cf/baai/bge-m3, 1,024 numbers per text).
   // search_sales_policy embeds the question, add_policy_document embeds new
@@ -88,7 +88,7 @@
   // valid for this exact address). .dev.vars sets http://localhost:8787 for
   // `npm run dev`. BETTER_AUTH_SECRET is a secret.
   "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-13.asadullah-mcp.workers.dev",
+    "BETTER_AUTH_URL": "https://learn-mcp-step-13.asadullah-shafique.workers.dev",
     "AUTH_RATE_LIMIT": "on",
     // "bge-m3" (the real model) or "test" (offline test embedder, tests only).
     "EMBEDDER": "bge-m3"
