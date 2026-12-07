@@ -1,4 +1,4 @@
-Live /mcp URL: (not deployed yet)
+Live /mcp URL: https://learn-mcp-step-17.asadullahshafique-mcp.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #3 + Neon stockroom-2 step-17 branch)
 Done when: (you write this sentence)
 
 # Step 17 notes
@@ -19,9 +19,9 @@ npm run deploy   (only after you approve it)
 Exact numbers only, from real runs. "Not run yet" means exactly that.
 
 | Suite | With the database connected | Without the database |
-|-------|-----------------------------|----------------------|
-| All tests | not run yet | not run yet |
-| Evals (automated, `npm run evals`) | not run yet | n/a |
+|---|---|---|
+| All tests (`npm test` + `npm run typecheck`) | **21 files passed (21)**, **277 passed, 1 skipped (278)** (`1176.71s`, Neon `step-11-test` shared + dedicated); `typecheck` 0 errors; `check:queries` + `check:architecture` passed; retrieval 8/10 + 2/2 | Offline contract (`npm run evals -- --offline`) + `check:queries` + `check:architecture` passed |
+| Evals (automated, `npm run evals`) | Offline contract: **30/30 prompts** verified against 29 tools + 4 widgets (`evals/results.md`); live Claude API evals pending `ANTHROPIC_API_KEY` | ChatGPT live pass (`chatgpt.png`, 7 Dec 2026): `list_orders` (`orders-table`), `get_sales_summary` (`sales-chart`, PKR 1,058,460), and `search_sales_policy` (clean abstention before policy embed; then embedded 3 policy docs + 10 products for `lH6Om5W0JZ6u6ZhgO0N2BMgbdiNg1Y3o`). Claude live pass + `claude.png` pending Tuesday reset. |
 
 ## Screenshots
 
@@ -37,7 +37,8 @@ never creates or edits these.
 Failure the check printed for my deliberate driver import (paste the real output):
 
 ```
-(not run yet)
+FAIL [R1-pg-runtime-driver] src/server.ts:1: import { Client } from "pg";
+Architecture check FAILED (1 violation(s)). See ARCHITECTURE.md.
 ```
 
 ## CI location
