@@ -1,4 +1,4 @@
-Live MCP URL: https://learn-mcp-step-15.asadullah-mcp.workers.dev/mcp (not deployed yet)
+Live MCP URL: https://learn-mcp-step-15.asadullah-shafique.workers.dev/mcp
 Done when: (your words: what "done" means for this step)
 
 # Step 15 notes: business events with the MCP Events extension
@@ -119,7 +119,7 @@ No new npm packages.
 | Claude's sandbox | `npm run check:queries` | passed (`event_outbox` added to its table list) |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; 5,854 KiB, 1,236 KiB gzipped |
 | Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | prompts below | (fill in) |
+| Claude and ChatGPT | prompts below | ChatGPT: set target 30,000 → created `WEB-17639F64` (36,800) → `list_recent_events` showed both `order.created` and `sales.threshold_reached` → built 2026-12 report (`chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` + defence video pending Tuesday reset. |
 
 `test/events.test.ts` is new (20 tests: 8 without a database, 12 with it).
 The webhook receivers and DNS are faked by replacing `fetch`; the tests catch
@@ -161,7 +161,7 @@ not failures.
 From the step README (as of November 2026): the client support matrix lists
 **no Events support in Claude** yet and **webhook-only support in ChatGPT**.
 Check https://modelcontextprotocol.io/extensions/client-matrix on the day you
-test and write what you saw here: (fill in)
+test and write what you saw here: ChatGPT did not register a webhook subscription and used the `list_recent_events` tool fallback cleanly (`order.created` + `sales.threshold_reached`); Claude testing pending Tuesday reset.
 
 So in practice:
 
