@@ -67,7 +67,7 @@ No new npm packages.
 | Claude's sandbox | `npm run typecheck` | no errors |
 | Claude's sandbox | `npm run check:queries` | passed |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; 5,825 KiB, 1,229 KiB gzipped (the fourth widget adds about 450 KB) |
-| Your PC, no database | `npm test` | (fill in after you run it) |
+| Your PC, Neon `step-11-test` (shared + dedicated) | `npm test` + `npm run typecheck` | 16 files, **204 passed, 1 skipped (205)**, 0 failed (`1153.98s`); typecheck clean (Windows, 7 Dec 2026) |
 | Claude and ChatGPT | prompts below | ChatGPT: ran 2026 (43 orders, 1,058,460) and 18-month from `2025-07` (48 orders, 1,148,170, published) via `generate_sales_report` + `approve_report`, and rendered the TaskStatus widget (`chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` pending Tuesday reset. |
 
 What the new tests prove (real Workflow runs, with Cloudflare's test helpers):
