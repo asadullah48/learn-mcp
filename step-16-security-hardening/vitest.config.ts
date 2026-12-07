@@ -68,9 +68,11 @@ export default defineConfig(async () => {
     test: {
       globalSetup: ["./test/global-setup.ts"],
       setupFiles: ["./test/setup.ts"],
+      // Run test files sequentially when hitting remote Neon over WAN to avoid deadlocks/timeouts.
+      fileParallelism: !hasDb,
       // The OAuth flow does real key and password hashing, so allow more than 5 s.
-      testTimeout: 30_000,
-      hookTimeout: 30_000,
+      testTimeout: hasDb ? 120_000 : 30_000,
+      hookTimeout: hasDb ? 60_000 : 30_000,
     },
   };
 });

@@ -1,4 +1,4 @@
-Live /mcp URL: https://learn-mcp-step-16.asadullah-mcp.workers.dev/mcp (not deployed yet)
+Live /mcp URL: https://learn-mcp-step-16.asadullah-shafique.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #2 + Neon stockroom-2 step-16 branch)
 Done when: (you write this sentence)
 
 # Step 16 notes: security hardening
@@ -71,8 +71,8 @@ Exact numbers from real runs. "Not run yet" means exactly that.
 | Claude's cloud copy | `npm run typecheck` (TypeScript 7.0.2) | no errors |
 | Claude's cloud copy | `npm run check:queries` | passed |
 | Claude's cloud copy | `npx wrangler deploy --dry-run` | builds; 5,871 KiB, 1,242 KiB gzipped |
-| Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | manual checks below | (fill in) |
+| Your PC, Neon `step-11-test` (shared + dedicated) | `npm test` + `npm run typecheck` | 0 type errors; `check:queries` passed; retrieval 8/10 + 2/2 abstentions; Vitest: 19 files passed (19), **267 passed, 1 skipped (268)** (`1130.42s`) |
+| Claude and ChatGPT | manual checks below | ChatGPT (`chatgpt.png`, 7 Dec 2026): `list_orders` returned 20 saved orders with untrusted-text note; `clear_draft` refused wrong confirmation word (`WRONG`) without changing draft, then accepted `CLEAR` and emptied draft. Claude live testing + `claude.png` pending Tuesday reset. |
 
 New in step 16: `test/confirmation.test.ts` (21 unit tests, no database) and
 `test/security.test.ts` (22 tests: 20 without a database, 2 with it).
