@@ -1,4 +1,4 @@
-Live MCP URL: https://learn-mcp-step-14.asadullah-mcp.workers.dev/mcp (not deployed yet)
+Live MCP URL: https://learn-mcp-step-14.asadullah-shafique.workers.dev/mcp
 Done when: (your words: what "done" means for this step)
 
 # Step 14 notes: long-running work with MCP Tasks
@@ -68,7 +68,7 @@ No new npm packages.
 | Claude's sandbox | `npm run check:queries` | passed |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; 5,825 KiB, 1,229 KiB gzipped (the fourth widget adds about 450 KB) |
 | Your PC, no database | `npm test` | (fill in after you run it) |
-| Claude and ChatGPT | prompts below | (fill in) |
+| Claude and ChatGPT | prompts below | ChatGPT: ran 2026 (43 orders, 1,058,460) and 18-month from `2025-07` (48 orders, 1,148,170, published) via `generate_sales_report` + `approve_report`, and rendered the TaskStatus widget (`chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` pending Tuesday reset. |
 
 What the new tests prove (real Workflow runs, with Cloudflare's test helpers):
 
@@ -92,7 +92,7 @@ What the new tests prove (real Workflow runs, with Cloudflare's test helpers):
 From the step README (4 Dec 2026): Tasks is generally available in Claude and
 Claude Code for Pro, Max and Ultra plans, and still rolling out to Team and
 Enterprise. Check https://modelcontextprotocol.io/extensions/client-matrix
-for ChatGPT on the day you test, and write what you saw here: (fill in)
+for ChatGPT on the day you test, and write what you saw here: ChatGPT rendered the `TaskStatus` widget from `get_report_status` and completed the 18-month confirmation via the tool fallback (`confirm_large: true`), rather than showing a native Tasks progress bar (`claude.png` / Claude Tasks test pending Tuesday reset).
 
 How to tell which path a client used: with Tasks, the client shows a running
 task (or calls `tasks/get`). Without Tasks, the model calls `get_report_status`,
