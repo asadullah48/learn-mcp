@@ -1,0 +1,25 @@
+# Worker secrets for local runs. Copy to .dev.vars (never commit .dev.vars).
+# Database connection strings live in .env instead (see .env.example), so the
+# owner's password never becomes a Worker variable.
+# Make a long random secret with Node:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+# Step 18 has its OWN auth database, so make a NEW secret for it (do not reuse
+# step 17's). Use a DIFFERENT value in production: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Local dev only: wrangler.jsonc holds the deployed address, this overrides it.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Step 16: HMAC key that seals confirmation state (src/security/confirmation.ts,
+# MCP SDK v2 createRequestStateCodec). At least 32 bytes. Generate with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# Production: npx wrangler secret put CONFIRM_HMAC_KEY
+# Rotating it makes every open confirmation invalid; users simply confirm again.
+CONFIRM_HMAC_KEY=replace-with-a-random-key-of-at-least-32-bytes
+
+# Step 17: Anthropic API key for `npm run evals` (choice-only eval + MCP connector eval).
+# Leave empty if you only run unit/integration tests or offline eval checks.
+ANTHROPIC_API_KEY=
+# Staging server URL and OAuth bearer token for `npm run evals` live MCP connector part:
+EVAL_MCP_URL=
+EVAL_MCP_TOKEN=

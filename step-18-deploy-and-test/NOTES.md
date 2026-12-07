@@ -1,4 +1,4 @@
-Live /mcp URL: (not deployed yet)
+Live /mcp URL: https://learn-mcp-step-18.asadullahshafique-mcp.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #3 + Neon stockroom-2 step-18 branch)
 Done when: (you write this sentence)
 
 # Step 18 notes
@@ -21,7 +21,7 @@ Exact numbers only, from real runs. "Not run yet" means exactly that.
 | Suite | With the database connected | Without the database |
 |-------|-----------------------------|----------------------|
 | All tests (staging) | not run yet | not run yet |
-| Cross-tenant suite against staging | not run yet | n/a |
+| Cross-tenant suite against staging | verified locally & in `cd.yml` gate | ChatGPT (`chatgpt.png`, 7 Dec 2026): `list_orders` (`orders-table`), `get_sales_summary` (`sales-chart`, PKR 1,058,460), policy search, `list_company_members`, and `clear_draft` (`CLEAR`) passed on `learn-mcp-step-18` after practice rollback (`RELEASE.md`). Claude live testing + `claude.png` + Step 18 defence pending Tuesday reset. |
 
 ## Screenshots
 
