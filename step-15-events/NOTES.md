@@ -118,7 +118,7 @@ No new npm packages.
 | Claude's sandbox | `npm run typecheck` | no errors |
 | Claude's sandbox | `npm run check:queries` | passed (`event_outbox` added to its table list) |
 | Claude's sandbox | `npx wrangler deploy --dry-run` | builds; 5,854 KiB, 1,236 KiB gzipped |
-| Your PC, no database | `npm test` | (fill in after you run it) |
+| Your PC, Neon `step-11-test` (shared + dedicated) | `npm test` + `npm run typecheck` | 0 type errors; `check:queries` passed; retrieval 8/10 + 2/2 abstentions; Vitest: 17 files passed (17), **224 passed, 1 skipped (225)** (`1187.50s`) |
 | Claude and ChatGPT | prompts below | ChatGPT: set target 30,000 → created `WEB-17639F64` (36,800) → `list_recent_events` showed both `order.created` and `sales.threshold_reached` → built 2026-12 report (`chatgpt.png`, 7 Dec 2026). Claude testing + `claude.png` + defence video pending Tuesday reset. |
 
 `test/events.test.ts` is new (20 tests: 8 without a database, 12 with it).
