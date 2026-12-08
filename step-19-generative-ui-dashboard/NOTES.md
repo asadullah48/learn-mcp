@@ -20,7 +20,7 @@ Exact numbers only, from real runs. "Not run yet" means exactly that.
 
 | Suite | With the database connected | Without the database |
 |-------|-----------------------------|----------------------|
-| All tests | not run yet | not run yet |
+| All tests | 22 files passed (22); **281 passed, 1 skipped (282)**, 0 failed. Test database: Neon `stockroom-2` branch `test-db` (shared + dedicated `stockroom_enterprise`). Windows, 2 workers, 1,233 s, 8 Dec 2026. The 1 skip is the "database not connected" test, which only runs without a database. Retrieval at or above baseline (found 8, abstained 2); query-scope and architecture checks passed | not run yet |
 | 20-prompt dashboard eval | Offline contract: **20/20 prompts** verified against 30 tools + 5 UI widgets (`evals/dashboard.json`) | ChatGPT live pass (`chatgpt.png`, 7 Dec 2026): two distinct intents rendered two different widgets (`get_sales_kpis` → `kpi-card`, PKR 1,058,460 across 43 orders, AOV PKR 24,615.35, +1079.9%; `get_sales_summary` → `sales-chart` by product). Claude live pass + `claude.png` pending Tuesday reset. |
 
 ## Screenshots
