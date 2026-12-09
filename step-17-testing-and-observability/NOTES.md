@@ -59,6 +59,6 @@ I have not yet studied every part in depth. Before my defence I will study:
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: Architecture is the control: when AI writes most of the code, a check-architecture script in CI that fails a forbidden import protects the design better than reading every line.
+- What was hard, and how I got past it: The full test suite against Neon took about 20 minutes and the branch expired later, so I recorded exact counts from real runs (277 passed) and noted honestly what was not run.
+- What I will learn next on my own: Running the live Claude API evals with an API key, and adding OpenTelemetry traces I can actually query.

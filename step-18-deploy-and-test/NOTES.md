@@ -77,6 +77,6 @@ I have not yet studied every part in depth. Before my defence I will study:
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: A production deploy is a checklist, not one command: staging first, the cross-tenant suite as a gate in cd.yml, then the same test plan in each client.
+- What was hard, and how I got past it: The free Neon branches expired after deploy, so the servers lost their database; the Hyperdrive configs were repointed to the production branch with caching still off.
+- What I will learn next on my own: Rollback and migration strategy for a real client, so a bad deploy can be undone without losing data.

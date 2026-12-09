@@ -125,6 +125,6 @@ I commit it. Before my defence I must understand, in my own words:
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: Security has to fail closed: destructive tools now need a sealed confirmation bound to my company, user, tool and arguments, and without CONFIRM_HMAC_KEY they refuse instead of running.
+- What was hard, and how I got past it: Clients without elicitation broke the confirm flow, so I added the two-call fallback (confirmationToken + typed word) and tested that a wrong word (WRONG) changes nothing in ChatGPT.
+- What I will learn next on my own: Scope design beyond read/write (per-tool scopes for admin actions) and how to review an audit log for abuse patterns.

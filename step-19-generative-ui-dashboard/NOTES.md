@@ -49,6 +49,6 @@ I have not yet studied every part in depth. Before my defence I will study:
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: Generative UI fits open questions ("how did we do last quarter?") where the model picks the widget, but forms and destructive confirmations are safer as fixed, approved parts.
+- What was hard, and how I got past it: Keeping widget payloads small and making two different intents render two different widgets; I checked it with a 20-prompt offline eval and a live ChatGPT pass.
+- What I will learn next on my own: Host theming and accessibility for widgets, and measuring which dashboard views users actually use.
