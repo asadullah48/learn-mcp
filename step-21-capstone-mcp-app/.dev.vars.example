@@ -1,0 +1,17 @@
+# Worker secrets for local runs. Copy to .dev.vars (never commit .dev.vars).
+# Make each secret with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# Step 21 has its OWN auth database, so make NEW secrets (do not reuse step 20's),
+# and different ones again in production: wrangler secret put <NAME>
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Local dev only: wrangler.jsonc holds the deployed address, this overrides it.
+BETTER_AUTH_URL=http://localhost:8787
+
+# HMAC key that seals confirmations (approve, reject, remove member). At least 32 bytes.
+CONFIRM_HMAC_KEY=replace-with-a-random-key-of-at-least-32-bytes
+
+# Only for `npm run evals` (Claude API + MCP connector against the DEPLOYED server).
+ANTHROPIC_API_KEY=
+EVAL_MCP_URL=https://learn-mcp-step-21.YOUR-SUBDOMAIN.workers.dev/mcp
+EVAL_MCP_TOKEN=

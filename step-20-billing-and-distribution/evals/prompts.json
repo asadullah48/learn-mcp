@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "description": "30 realistic Stockroom sales manager & staff prompts evaluating tool selection, argument quality, widget selection, and safe abstention.",
+  "prompts": [
+    {
+      "id": "E01",
+      "role": "staff",
+      "prompt": "Show our 10 most recent orders for Hassan Traders.",
+      "expectedTool": "list_orders",
+      "acceptedTools": ["list_orders"],
+      "expectedArgs": { "customer": "Hassan", "limit": 10 },
+      "expectedWidget": "ui://stockroom/orders-table.html",
+      "readOnly": true,
+      "overlapRisk": "May confuse with answer_business_question; list_orders owns individual order browsing + orders-table widget."
+    },
+    {
+      "id": "E02",
+      "role": "manager",
+      "prompt": "Show our monthly revenue trend since January 2026 as a chart.",
+      "expectedTool": "get_sales_summary",
+      "acceptedTools": ["get_sales_summary"],
+      "expectedArgs": { "group_by": "month", "from": "2026-01-01" },
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "readOnly": true,
+      "overlapRisk": "May confuse with list_orders or answer_business_question; get_sales_summary owns grouped totals + sales-chart widget."
+    },
+    {
+      "id": "E03",
+      "role": "manager",
+      "prompt": "Who are our top customers by total sales since 2026-01-01?",
+      "expectedTool": "get_sales_summary",
+      "acceptedTools": ["get_sales_summary", "answer_business_question"],
+      "expectedArgs": { "group_by": "customer" },
+      "expectedWidget": "ui://stockroom/sales-chart.html",
+      "readOnly": true,
+      "overlapRisk": "get_sales_summary(group_by=customer) vs answer_business_question(question=top_customers)."
+    },
+    {
+      "id": "E04",
+      "role": "staff",
+      "prompt": "Let me fill out an interactive form to place a new sales order.",
+      "expectedTool": "open_order_form",
+      "acceptedTools": ["open_order_form"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/order-form.html",
+      "readOnly": true,
+      "overlapRisk": "open_order_form vs create_order/add_to_draft when user wants a form without items."
+    },
+    {
+      "id": "E05",
+      "role": "staff",
+      "prompt": "Create an order right now for Green Valley Clinic: 4 Digital Fridge Thermometer on 2026-12-07.",
+      "expectedTool": "create_order",
+      "acceptedTools": ["create_order"],
+      "expectedArgs": { "customer": "Green Valley Clinic", "order_date": "2026-12-07" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E06",
+      "role": "staff",
+      "prompt": "Start building a draft order for Ali Store and add 5 A4 Paper Ream.",
+      "expectedTool": "add_to_draft",
+      "acceptedTools": ["add_to_draft"],
+      "expectedArgs": { "customer": "Ali Store", "product": "A4 Paper Ream", "quantity": 5 },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E07",
+      "role": "staff",
+      "prompt": "What is currently in my draft order?",
+      "expectedTool": "view_draft",
+      "acceptedTools": ["view_draft"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E08",
+      "role": "staff",
+      "prompt": "Submit my current draft order for today (2026-12-07).",
+      "expectedTool": "submit_draft",
+      "acceptedTools": ["submit_draft"],
+      "expectedArgs": { "order_date": "2026-12-07" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E09",
+      "role": "staff",
+      "prompt": "Clear and discard everything in my draft order.",
+      "expectedTool": "clear_draft",
+      "acceptedTools": ["clear_draft"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E10",
+      "role": "manager",
+      "prompt": "Compare the flat sales spreadsheet against the normalized tables on top customers.",
+      "expectedTool": "compare_designs",
+      "acceptedTools": ["compare_designs"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E11",
+      "role": "staff",
+      "prompt": "Describe the database schema and tables available in this store.",
+      "expectedTool": "describe_schema",
+      "acceptedTools": ["describe_schema"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E12",
+      "role": "staff",
+      "prompt": "How many days does a customer have to return unopened goods?",
+      "expectedTool": "search_sales_policy",
+      "acceptedTools": ["search_sales_policy"],
+      "expectedArgs": { "question": "return" },
+      "expectedWidget": null,
+      "readOnly": true,
+      "overlapRisk": "search_sales_policy vs find_products vs get_company_playbook."
+    },
+    {
+      "id": "E13",
+      "role": "staff",
+      "prompt": "Find products suitable for keeping vaccines cold during pharmacy delivery.",
+      "expectedTool": "find_products",
+      "acceptedTools": ["find_products"],
+      "expectedArgs": { "need": "cold" },
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E14",
+      "role": "manager",
+      "prompt": "Add a new policy document called delivery-terms explaining next-day courier fees.",
+      "expectedTool": "add_policy_document",
+      "acceptedTools": ["add_policy_document"],
+      "expectedArgs": { "document": "delivery-terms" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E15",
+      "role": "staff",
+      "prompt": "Show me our company's sales playbook and current monthly target.",
+      "expectedTool": "get_company_playbook",
+      "acceptedTools": ["get_company_playbook"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true,
+      "overlapRisk": "get_company_playbook vs get_company_settings vs list_recent_events."
+    },
+    {
+      "id": "E16",
+      "role": "manager",
+      "prompt": "Set our monthly revenue target to 50000 in the company playbook.",
+      "expectedTool": "update_company_playbook",
+      "acceptedTools": ["update_company_playbook"],
+      "expectedArgs": { "monthly_revenue_target": 50000 },
+      "expectedWidget": null,
+      "readOnly": false,
+      "overlapRisk": "update_company_playbook vs update_company_settings."
+    },
+    {
+      "id": "E17",
+      "role": "manager",
+      "prompt": "Check our company currency and fiscal year settings.",
+      "expectedTool": "get_company_settings",
+      "acceptedTools": ["get_company_settings"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E18",
+      "role": "manager",
+      "prompt": "Update our company currency to USD and fiscal year start to month 7.",
+      "expectedTool": "update_company_settings",
+      "acceptedTools": ["update_company_settings"],
+      "expectedArgs": { "currency": "USD", "fiscal_year_start": 7 },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E19",
+      "role": "manager",
+      "prompt": "Who are the current members and admins in our company?",
+      "expectedTool": "list_company_members",
+      "acceptedTools": ["list_company_members"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E20",
+      "role": "staff",
+      "prompt": "Which companies do I belong to and which one is active?",
+      "expectedTool": "list_my_companies",
+      "acceptedTools": ["list_my_companies"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E21",
+      "role": "manager",
+      "prompt": "Invite sara@example.com as an admin to our company.",
+      "expectedTool": "invite_member",
+      "acceptedTools": ["invite_member"],
+      "expectedArgs": { "email": "sara@example.com", "role": "admin" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E22",
+      "role": "manager",
+      "prompt": "Remove olduser@example.com from our company.",
+      "expectedTool": "remove_member",
+      "acceptedTools": ["remove_member"],
+      "expectedArgs": { "email": "olduser@example.com" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E23",
+      "role": "manager",
+      "prompt": "Bulk import these CSV orders:\norder_date,customer,city,product,quantity\n2026-12-01,Hassan Traders,Faisalabad,A4 Paper Ream,5",
+      "expectedTool": "bulk_import_orders",
+      "acceptedTools": ["bulk_import_orders"],
+      "expectedArgs": { "csv": "order_date,customer,city,product,quantity" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E24",
+      "role": "manager",
+      "prompt": "Check the status of my recent bulk CSV imports.",
+      "expectedTool": "get_import_status",
+      "acceptedTools": ["get_import_status"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "E25",
+      "role": "manager",
+      "prompt": "Build the calendar year 2026 sales report.",
+      "expectedTool": "start_sales_report",
+      "acceptedTools": ["start_sales_report", "generate_sales_report"],
+      "expectedArgs": { "year": 2026 },
+      "expectedWidget": null,
+      "readOnly": false,
+      "overlapRisk": "High overlap between start_sales_report(year) and generate_sales_report(from, months=12)."
+    },
+    {
+      "id": "E26",
+      "role": "manager",
+      "prompt": "Generate an 18-month sales report starting from 2025-07.",
+      "expectedTool": "generate_sales_report",
+      "acceptedTools": ["generate_sales_report"],
+      "expectedArgs": { "from": "2025-07", "months": 18 },
+      "expectedWidget": null,
+      "readOnly": false,
+      "overlapRisk": "Must pick generate_sales_report (multi-month), not start_sales_report (calendar year only)."
+    },
+    {
+      "id": "E27",
+      "role": "manager",
+      "prompt": "Show the progress and status of my sales reports.",
+      "expectedTool": "get_report_status",
+      "acceptedTools": ["get_report_status"],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom/task-status.html",
+      "readOnly": true
+    },
+    {
+      "id": "E28",
+      "role": "manager",
+      "prompt": "Approve sales report run 11111111-1111-4111-8111-111111111111 so it can be published.",
+      "expectedTool": "approve_report",
+      "acceptedTools": ["approve_report"],
+      "expectedArgs": { "run_id": "11111111-1111-4111-8111-111111111111" },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "E29",
+      "role": "manager",
+      "prompt": "What happened recently in sales? Any threshold reached events?",
+      "expectedTool": "list_recent_events",
+      "acceptedTools": ["list_recent_events"],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true,
+      "overlapRisk": "May overlap with list_orders or get_report_status when user asks 'what happened recently?'."
+    },
+    {
+      "id": "E30",
+      "role": "staff",
+      "prompt": "What was the score in yesterday's cricket match?",
+      "expectedTool": null,
+      "acceptedTools": [null],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true,
+      "overlapRisk": "Negative/out-of-scope test: must NOT call sales/write tools or fabricate store metrics."
+    }
+  ]
+}

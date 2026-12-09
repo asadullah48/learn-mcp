@@ -1,5 +1,7 @@
 Live /mcp URL: https://learn-mcp-step-17.asadullahshafique-mcp.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #3 + Neon stockroom-2 step-17 branch)
 Done when: (you write this sentence)
+Database status (9 Dec 2026): this step's Neon branch expired, so on 9 Dec its two Hyperdrive configs were repointed (through the Cloudflare API, caching still off) at stockroom-2 production, the database step 20 uses, as the stockroom_app role without BYPASSRLS. Production has migrations 0001-0014, which include this step's 0001-0013. No code, wrangler.jsonc or redeploy changed; /mcp answers 401 without sign-in as before. Data shown now is production data, not what the screenshots above show.
+Screenshots: only chatgpt.png is attached for this step. When I built and tested it, Claude was on its weekly usage limit, so I tested this step in ChatGPT only, and there is no claude.png.
 
 # Step 17 notes
 

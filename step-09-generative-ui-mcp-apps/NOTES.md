@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-09.asadullah-mcp.workers.dev/mcp
 Done when: (your words: what "done" means for this step)
+Database status (9 Dec 2026): a read-only check found that the app role logins in this step's .env no longer work on its Neon branch, though the owner login still does. The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the app role is restored.
 
 # Step 09 notes: generative UI with MCP Apps
 

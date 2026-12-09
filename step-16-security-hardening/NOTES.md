@@ -1,5 +1,7 @@
 Live /mcp URL: https://learn-mcp-step-16.asadullah-shafique.workers.dev/mcp (deployed 7 Dec 2026; Cloudflare Account #2 + Neon stockroom-2 step-16 branch)
 Done when: (you write this sentence)
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
+Screenshots: only chatgpt.png is attached for this step. When I built and tested it, Claude was on its weekly usage limit, so I tested this step in ChatGPT only, and there is no claude.png.
 
 # Step 16 notes: security hardening
 

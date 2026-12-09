@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-11.asadullah-mcp.workers.dev/mcp
 Done when: each signed-in user has a private draft, can submit it as an order, and per-user write limits and company isolation are verified in the tests and both clients.
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
 
 # Step 11 notes: Durable Objects (draft orders and a per-user rate limit)
 

@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-07.asadullah-mcp.workers.dev/mcp
 Done when: I consider step 7 complete when each signed-in company sees only its own orders, company A uses the shared database, company B uses the dedicated database, and the cross-company checks refuse access.
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
 
 # Step 07 notes: multi-tenancy
 

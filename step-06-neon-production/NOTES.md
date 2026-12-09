@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-06.asadullah-mcp.workers.dev/mcp  (deployed 2026-12-02, version 0c3afcda)
 Done when: Claude and ChatGPT can browse orders page by page and record an order, while RLS confines each request to its company's rows.
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
 
 # Step 06 notes: Neon in production (Hyperdrive, least privilege, row-level security)
 

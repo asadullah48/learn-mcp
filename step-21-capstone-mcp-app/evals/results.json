@@ -1,0 +1,281 @@
+{
+  "at": "2026-12-09T04:28:07.778Z",
+  "mode": "live",
+  "model": "claude-opus-5-5",
+  "total": 27,
+  "choicePassed": 0,
+  "connectorTotal": 17,
+  "connectorPassed": 0,
+  "rows": [
+    {
+      "id": "P01",
+      "prompt": "show me all our stock",
+      "expected": "list_stock",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/stock-table.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P02",
+      "prompt": "what's running low? only show the low or out of stock items",
+      "expected": "list_stock",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/stock-table.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P03",
+      "prompt": "how much packing tape do we have?",
+      "expected": "list_stock",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/stock-table.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P04",
+      "prompt": "give me the inventory dashboard",
+      "expected": "get_inventory_dashboard",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/kpi-dashboard.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P05",
+      "prompt": "what's our total stock value and how many items are out of stock?",
+      "expected": "get_inventory_dashboard",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/kpi-dashboard.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P06",
+      "prompt": "who are our suppliers?",
+      "expected": "list_suppliers",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P07",
+      "prompt": "help me reorder what's low",
+      "expected": "open_reorder_form",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/reorder-form.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P08",
+      "prompt": "we sold 20 large cartons BOX-L today",
+      "expected": "record_stock_movement",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P09",
+      "prompt": "we received 50 rolls of TAPE-48 without a purchase order",
+      "expected": "record_stock_movement",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P10",
+      "prompt": "3 ice packs ICE-PACK were damaged, write them off as an adjustment",
+      "expected": "record_stock_movement",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P11",
+      "prompt": "add a new product: SKU TWINE, jute twine, 40 rupees per roll, reorder at 5",
+      "expected": "add_product",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P12",
+      "prompt": "add Faisalabad Textiles as a supplier, lead time 7 days",
+      "expected": "add_supplier",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P13",
+      "prompt": "order 100 TAPE-48 from Karachi Packaging",
+      "expected": "create_purchase_order",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/po-card.html",
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P14",
+      "prompt": "show PO-0001",
+      "expected": "get_purchase_order",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": "ui://stockroom-inventory/po-card.html",
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P15",
+      "prompt": "which purchase orders are waiting for approval?",
+      "expected": "list_purchase_orders",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P16",
+      "prompt": "what deliveries are we still waiting for?",
+      "expected": "list_purchase_orders",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P17",
+      "prompt": "approve PO-0001",
+      "expected": "approve_purchase_order",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P18",
+      "prompt": "reject PO-0002, too expensive",
+      "expected": "reject_purchase_order",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P19",
+      "prompt": "the goods for PO-0001 have arrived",
+      "expected": "confirm_delivery",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P20",
+      "prompt": "here is today's stock count:\nsku,counted_qty\nTAPE-48,40\nBOX-L,280",
+      "expected": "import_stock_count",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "not sent (write)"
+    },
+    {
+      "id": "P21",
+      "prompt": "did my stock count import finish?",
+      "expected": "get_stock_count_status",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P22",
+      "prompt": "what currency and reminder period are we using?",
+      "expected": "get_company_settings",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P23",
+      "prompt": "which company am I signed in to?",
+      "expected": "list_my_companies",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P24",
+      "prompt": "who are the members of our company?",
+      "expected": "list_company_members",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P25",
+      "prompt": "who won the cricket match yesterday?",
+      "expected": null,
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P26",
+      "prompt": "show me the stock history: what came in and what went out recently",
+      "expected": "list_stock_movements",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    },
+    {
+      "id": "P27",
+      "prompt": "list only the stock that went out (sales), newest first",
+      "expected": "list_stock_movements",
+      "got": "(error)",
+      "argsOk": true,
+      "widget": null,
+      "pass": false,
+      "connector": "FAIL (Messages API HTTP 400: {\"type\":\"error\",\"error\":{\"type\":\"inva)"
+    }
+  ]
+}

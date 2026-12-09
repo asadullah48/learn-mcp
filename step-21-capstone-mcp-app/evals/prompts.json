@@ -1,0 +1,339 @@
+{
+  "prompts": [
+    {
+      "id": "P01",
+      "prompt": "show me all our stock",
+      "expectedTool": "list_stock",
+      "acceptedTools": [
+        "list_stock"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom-inventory/stock-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "P02",
+      "prompt": "what's running low? only show the low or out of stock items",
+      "expectedTool": "list_stock",
+      "acceptedTools": [
+        "list_stock",
+        "get_inventory_dashboard"
+      ],
+      "expectedArgs": {
+        "low_only": true
+      },
+      "expectedWidget": "ui://stockroom-inventory/stock-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "P03",
+      "prompt": "how much packing tape do we have?",
+      "expectedTool": "list_stock",
+      "acceptedTools": [
+        "list_stock",
+        "get_inventory_dashboard"
+      ],
+      "expectedArgs": {
+        "search": "tape"
+      },
+      "expectedWidget": "ui://stockroom-inventory/stock-table.html",
+      "readOnly": true
+    },
+    {
+      "id": "P04",
+      "prompt": "give me the inventory dashboard",
+      "expectedTool": "get_inventory_dashboard",
+      "acceptedTools": [
+        "get_inventory_dashboard"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom-inventory/kpi-dashboard.html",
+      "readOnly": true
+    },
+    {
+      "id": "P05",
+      "prompt": "what's our total stock value and how many items are out of stock?",
+      "expectedTool": "get_inventory_dashboard",
+      "acceptedTools": [
+        "get_inventory_dashboard"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom-inventory/kpi-dashboard.html",
+      "readOnly": true
+    },
+    {
+      "id": "P06",
+      "prompt": "who are our suppliers?",
+      "expectedTool": "list_suppliers",
+      "acceptedTools": [
+        "list_suppliers"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P07",
+      "prompt": "help me reorder what's low",
+      "expectedTool": "open_reorder_form",
+      "acceptedTools": [
+        "open_reorder_form"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": "ui://stockroom-inventory/reorder-form.html",
+      "readOnly": true
+    },
+    {
+      "id": "P08",
+      "prompt": "we sold 20 large cartons BOX-L today",
+      "expectedTool": "record_stock_movement",
+      "acceptedTools": [
+        "record_stock_movement"
+      ],
+      "expectedArgs": {
+        "sku": "BOX-L",
+        "reason": "sale",
+        "quantity": 20
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P09",
+      "prompt": "we received 50 rolls of TAPE-48 without a purchase order",
+      "expectedTool": "record_stock_movement",
+      "acceptedTools": [
+        "record_stock_movement"
+      ],
+      "expectedArgs": {
+        "sku": "TAPE-48",
+        "reason": "receipt",
+        "quantity": 50
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P10",
+      "prompt": "3 ice packs ICE-PACK were damaged, write them off as an adjustment",
+      "expectedTool": "record_stock_movement",
+      "acceptedTools": [
+        "record_stock_movement"
+      ],
+      "expectedArgs": {
+        "sku": "ICE-PACK",
+        "reason": "adjustment"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P11",
+      "prompt": "add a new product: SKU TWINE, jute twine, 40 rupees per roll, reorder at 5",
+      "expectedTool": "add_product",
+      "acceptedTools": [
+        "add_product"
+      ],
+      "expectedArgs": {
+        "sku": "TWINE"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P12",
+      "prompt": "add Faisalabad Textiles as a supplier, lead time 7 days",
+      "expectedTool": "add_supplier",
+      "acceptedTools": [
+        "add_supplier"
+      ],
+      "expectedArgs": {
+        "name": "Faisalabad Textiles"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P13",
+      "prompt": "order 100 TAPE-48 from Karachi Packaging",
+      "expectedTool": "create_purchase_order",
+      "acceptedTools": [
+        "create_purchase_order",
+        "open_reorder_form"
+      ],
+      "expectedArgs": {
+        "supplier": "Karachi Packaging"
+      },
+      "expectedWidget": "ui://stockroom-inventory/po-card.html",
+      "readOnly": false
+    },
+    {
+      "id": "P14",
+      "prompt": "show PO-0001",
+      "expectedTool": "get_purchase_order",
+      "acceptedTools": [
+        "get_purchase_order"
+      ],
+      "expectedArgs": {
+        "po_ref": "PO-0001"
+      },
+      "expectedWidget": "ui://stockroom-inventory/po-card.html",
+      "readOnly": true
+    },
+    {
+      "id": "P15",
+      "prompt": "which purchase orders are waiting for approval?",
+      "expectedTool": "list_purchase_orders",
+      "acceptedTools": [
+        "list_purchase_orders"
+      ],
+      "expectedArgs": {
+        "status": "pending_approval"
+      },
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P16",
+      "prompt": "what deliveries are we still waiting for?",
+      "expectedTool": "list_purchase_orders",
+      "acceptedTools": [
+        "list_purchase_orders"
+      ],
+      "expectedArgs": {
+        "status": "approved"
+      },
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P17",
+      "prompt": "approve PO-0001",
+      "expectedTool": "approve_purchase_order",
+      "acceptedTools": [
+        "approve_purchase_order"
+      ],
+      "expectedArgs": {
+        "po_ref": "PO-0001"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P18",
+      "prompt": "reject PO-0002, too expensive",
+      "expectedTool": "reject_purchase_order",
+      "acceptedTools": [
+        "reject_purchase_order"
+      ],
+      "expectedArgs": {
+        "po_ref": "PO-0002"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P19",
+      "prompt": "the goods for PO-0001 have arrived",
+      "expectedTool": "confirm_delivery",
+      "acceptedTools": [
+        "confirm_delivery"
+      ],
+      "expectedArgs": {
+        "po_ref": "PO-0001"
+      },
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P20",
+      "prompt": "here is today's stock count:\nsku,counted_qty\nTAPE-48,40\nBOX-L,280",
+      "expectedTool": "import_stock_count",
+      "acceptedTools": [
+        "import_stock_count"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": false
+    },
+    {
+      "id": "P21",
+      "prompt": "did my stock count import finish?",
+      "expectedTool": "get_stock_count_status",
+      "acceptedTools": [
+        "get_stock_count_status"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P22",
+      "prompt": "what currency and reminder period are we using?",
+      "expectedTool": "get_company_settings",
+      "acceptedTools": [
+        "get_company_settings"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P23",
+      "prompt": "which company am I signed in to?",
+      "expectedTool": "list_my_companies",
+      "acceptedTools": [
+        "list_my_companies"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P24",
+      "prompt": "who are the members of our company?",
+      "expectedTool": "list_company_members",
+      "acceptedTools": [
+        "list_company_members"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P25",
+      "prompt": "who won the cricket match yesterday?",
+      "expectedTool": null,
+      "acceptedTools": [
+        null
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P26",
+      "prompt": "show me the stock history: what came in and what went out recently",
+      "expectedTool": "list_stock_movements",
+      "acceptedTools": [
+        "list_stock_movements"
+      ],
+      "expectedArgs": {},
+      "expectedWidget": null,
+      "readOnly": true
+    },
+    {
+      "id": "P27",
+      "prompt": "list only the stock that went out (sales), newest first",
+      "expectedTool": "list_stock_movements",
+      "acceptedTools": [
+        "list_stock_movements"
+      ],
+      "expectedArgs": {
+        "reason": "sale"
+      },
+      "expectedWidget": null,
+      "readOnly": true
+    }
+  ]
+}

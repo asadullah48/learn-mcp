@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-10.asadullah-mcp.workers.dev/mcp
 Done when: both clients can use the monthly review skill with the signed-in company playbook, and the tests cover admin-only updates and cross-company isolation.
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
 
 # Step 10 notes: Skills over MCP
 

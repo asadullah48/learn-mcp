@@ -1,0 +1,63 @@
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import { defineConfig } from "vitest/config";
+
+// Runs the tests inside the real Workers runtime (workerd) with a local D1.
+// The D1 migrations are read here and applied in test/setup.ts.
+//
+// Database tests need a THROWAWAY Postgres (for example a database named
+// inventory_test on a Neon branch with no expiry), read from .env:
+//   TEST_DATABASE_URL      the OWNER role: runs migrations, writes fixtures,
+//                          and inspects the catalog
+//   TEST_APP_DATABASE_URL  the CONNECTOR role stockroom_app: what the Worker's
+//                          HYPERDRIVE binding uses in tests
+// Without both, the database tests are skipped and every other test runs.
+// The tests never touch your dev or production branch.
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // no .env: fine, database tests are skipped
+}
+
+const hasDb = Boolean(process.env.TEST_DATABASE_URL && process.env.TEST_APP_DATABASE_URL);
+// Hyperdrive in tests connects straight to the test database as the connector
+// role. Without one, a closed local port: tools then return their "database
+// could not answer" error. Set here so the dev branch from .env is never used.
+const testHyperdrive = hasDb ? process.env.TEST_APP_DATABASE_URL! : "postgresql://nobody:none@127.0.0.1:9/none";
+process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = testHyperdrive;
+
+export default defineConfig(async () => {
+  const migrations = await readD1Migrations("./migrations");
+  return {
+    plugins: [
+      cloudflareTest({
+        wrangler: { configPath: "./wrangler.jsonc" },
+        // Never reach Cloudflare from tests: no network and no login needed.
+        remoteBindings: false,
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Test-only values. The real secret lives in .dev.vars / wrangler secret.
+            BETTER_AUTH_URL: "https://test.example.com",
+            BETTER_AUTH_SECRET: "test-only-secret-not-used-anywhere-else-0123456789",
+            // Test-only key for sealed confirmations (at least 32 bytes).
+            CONFIRM_HMAC_KEY: "test-only-confirm-key-0123456789-abcdefghij",
+            // Tests sign up many users in seconds; the real Worker keeps limits on.
+            AUTH_RATE_LIMIT: "off",
+            TEST_OWNER_DATABASE_URL: hasDb ? process.env.TEST_DATABASE_URL! : "",
+            TEST_APP_DATABASE_URL: hasDb ? process.env.TEST_APP_DATABASE_URL! : "",
+          },
+          hyperdrives: { HYPERDRIVE: testHyperdrive },
+        },
+      }),
+    ],
+    test: {
+      globalSetup: ["./test/global-setup.ts"],
+      setupFiles: ["./test/setup.ts"],
+      // One file at a time with a database: the files share it.
+      fileParallelism: !hasDb,
+      // The OAuth flow does real key and password hashing, so allow more than 5 s.
+      testTimeout: hasDb ? 120_000 : 30_000,
+      hookTimeout: hasDb ? 60_000 : 30_000,
+    },
+  };
+});

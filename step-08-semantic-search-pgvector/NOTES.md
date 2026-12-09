@@ -1,5 +1,6 @@
 Live MCP URL: https://learn-mcp-step-08.asadullah-mcp.workers.dev/mcp
 Done when: I consider this step done when policy search cites the right company rule or abstains, product search finds relevant items, each company stays in its assigned database, and the retrieval workflow passes its baseline and tests.
+Database status (9 Dec 2026): a read-only check found that the database logins in this step's .env no longer work on its Neon branch (most likely the free plan's branch expiry). The code, tests and screenshots above are from when the step was built and graded; the live server cannot reach its data until the branch is restored.
 
 # Step 08 notes: search by meaning with pgvector
 

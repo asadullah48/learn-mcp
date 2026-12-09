@@ -1,0 +1,85 @@
+{
+  // Wrangler config for step 20. Each step deploys as its own Worker with its
+  // own resources, so earlier steps stay live while they are graded.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-20",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default for dates
+  // from 2026-08-04 (the pg driver needs it, and gets it).
+  // 2026-12-04: the newest date the pinned Workers runtime (workerd 1.20261127)
+  // supports. 2026-12-08 (today) is rejected by every local runtime so far, so
+  // `npm test` and `npm run dev` could not start with it.
+  "compatibility_date": "2026-12-04",
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "persist": true }
+  },
+  // D1 holds auth data only. The Stripe webhook finds the company in the Checkout metadata.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-20-auth",
+      "database_id": "44c61b25-09dc-4be1-9c53-7eb5367e6f43",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "22b1d1b40e814f87882c0b788693f54a" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "c977b1bf406f4a74ac3cfab6d24c7bf2" }
+  ],
+  "kv_namespaces": [
+    { "binding": "SETTINGS_KV", "id": "09404b97bc0249c89859cc7094fe908a" }
+  ],
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" },
+      { "name": "COMPANY_BILLING", "class_name": "CompanyBilling" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] },
+    { "tag": "v3", "new_sqlite_classes": ["CompanyBilling"] }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-20-order-imports" },
+      { "binding": "EVENTS", "queue": "learn-mcp-step-20-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-20-order-imports",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-20-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-20-events-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-20-order-imports-dlq",
+        "max_batch_size": 5,
+        "max_retries": 3
+      }
+    ]
+  },
+  "workflows": [
+    { "name": "learn-mcp-step-20-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-20.asadullahshafique-mcp.workers.dev",
+    "AUTH_RATE_LIMIT": "on",
+    "EMBEDDER": "bge-m3",
+    // Set to "chatgpt_directory" to suppress external upgrade/checkout links for OpenAI plugin guidelines.
+    "DISTRIBUTION_CHANNEL": "standard"
+  }
+}

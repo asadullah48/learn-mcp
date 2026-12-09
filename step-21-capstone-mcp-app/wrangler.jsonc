@@ -1,0 +1,53 @@
+{
+  // Wrangler config for step 21, the capstone: Stockroom Inventory.
+  // It deploys as its own Worker with its own resources, so every earlier
+  // step stays live while it is graded.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default for dates
+  // from 2026-08-04 (the pg driver needs it, and gets it).
+  // This step was created on 2026-12-08, but the Workers runtime pinned in
+  // package.json (workerd via wrangler 4.169.1) accepts dates up to
+  // 2026-12-04 only, and the tests refuse to start with a later one. So the
+  // newest date this runtime supports is used, as in step 20 (see NOTES.md).
+  "compatibility_date": "2026-12-04",
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "persist": true }
+  },
+  // D1 holds ONLY auth data (users, companies, members, OAuth clients).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-21-auth",
+      "database_id": "29ce736a-6a12-4998-8596-b8c677eaa026",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One Hyperdrive config, query caching OFF, connecting as the connector
+  // role stockroom_app (never the owner). Replace the id after creating it.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "8da8842e1d84455e85d4e032fc1f092f" }],
+  // Extra 1 (Queues): stock counts from a CSV, in the background.
+  "queues": {
+    "producers": [{ "binding": "STOCK_COUNTS", "queue": "learn-mcp-step-21-stock-counts" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-21-stock-counts",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-21-stock-counts-dlq"
+      },
+      { "queue": "learn-mcp-step-21-stock-counts-dlq", "max_batch_size": 5, "max_retries": 3 }
+    ]
+  },
+  // Extra 2 (Workflows): purchase-order approval, then wait for delivery.
+  "workflows": [{ "name": "learn-mcp-step-21-purchase-orders", "binding": "PO_WORKFLOW", "class_name": "PurchaseOrderWorkflow" }],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-21.asadullahshafique-mcp.workers.dev",
+    "AUTH_RATE_LIMIT": "on"
+  }
+}
