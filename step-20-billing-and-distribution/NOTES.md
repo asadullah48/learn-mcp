@@ -66,12 +66,16 @@ Saved 8 Dec 2026, at my request, from my own real screenshots (Claude only stack
 Honest note: the code in this step was drafted by AI (Claude). I review each change before I commit it.
 I have not yet studied every part in depth. Before my defence I will study:
 
-- (list the parts you can't yet explain in your own words)
+- How Stripe webhooks are verified: the HMAC-SHA256 signature over the raw body, the 5-minute window, and why the check must be constant time.
+- Why the usage counter lives in a Durable Object (one per company) and how that stops two simultaneous calls from both passing the limit.
+- How URL-mode elicitation works: the `input_required` reply, the sealed requestState from step 16, and the two-call fallback for clients without it.
+- Idempotency in the webhook: how a replayed or late event is detected so it changes nothing.
+- Stripe subscriptions beyond Checkout: renewals, failed payments and proration, which this step does not handle yet.
 
 ## Reflection
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: charging for an MCP server is more than a payment link: every tool call is counted before it runs, the plan comes from a signed Stripe webhook (never from the chat), and a cancellation also stops background work that was queued under the old plan.
+- What was hard, and how I got past it: today's compatibility_date was rejected because the Workers runtime on my PC only supported dates up to 2026-12-04, so I kept 2026-12-04 with a comment explaining why. Free Neon branches also expire after 30 days, so I deployed on the production branch so the live server would not lose its database.
+- What I will learn next on my own: the Stripe and elicitation topics listed above, and a real usage-limit test on the live server, which so far only the automated billing test covers.
