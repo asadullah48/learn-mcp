@@ -1,5 +1,5 @@
 Live /mcp URL: https://learn-mcp-step-21.asadullahshafique-mcp.workers.dev/mcp (deployed 9 Dec 2026, version 3cd78890)
-Done when: (you write this sentence)
+Done when: a staff member or manager signs in with their own account, sees only their own company's stock in the chat, raises a purchase order, the manager approves it with a typed word, delivery is confirmed and stock goes up, a weekly CSV count imports with a per-row report, and the KPI dashboard shows the right numbers — with every tenant's data isolated and every step recorded.
 
 # Step 21 notes: Stockroom Inventory
 
@@ -142,12 +142,13 @@ The 5 acceptance tests in CLIENT.md are a DRAFT that Abdul Samad still has to co
 6. (2:15) Paste `samples/weekly-count-demo.csv` (fits the demo data) → "did my stock count finish?" → 4 done, 2 failed with reasons (unknown SKU, not a whole number).
 7. (2:40) "Give me the inventory dashboard" → KPI dashboard. Close: one sentence on tenant isolation.
 
-Demo video link: (add after recording)
+Demo video link: not recorded yet (I will add the link here).
 
 ## Price (proposed, check before sending)
 
-- Running costs per month: Cloudflare Workers Paid plan (fill in the current price), Neon plan (fill in), both shared across clients.
-- Suggested price: (you decide; step 20's Pro plan was US$29/month per company). Write why in one or two lines.
+- Running costs per month: Cloudflare Workers Paid plan, US$5/month per account (includes 10 million requests, 30 million CPU-ms, and the D1 / queues / Hyperdrive allowances we use), shared across all my clients. Neon Free plan, US$0 for now (100 CU-hours and 1 GB per project); move a client to Neon Launch (pay-as-you-go, roughly US$15/month for a small database) only when they outgrow Free.
+- Suggested price: US$29/month per company, same as step 20's Pro plan. A small shop already pays more than this in staff hours for stock registers and chasing orders, so the price is compared with people's time, not with software.
+- US$29 is the app on its own; PKR 15,000 a month (below) is the service where I run it for them.
 
 ## Required reading (you write this paragraph)
 
@@ -155,23 +156,27 @@ Read [Sell the work, not the software](https://agentfactory.panaversity.org/from
 and the three pages after it. Which service would you sell first, to whom, and at what price per result?
 
 My paragraph:
-(you write this)
+The article says an AI-native services company sells finished work, not tools: accounting software for $50 a month versus keeping the customer's books for $500 a month. The customer compares finished work with what they pay people today, so the price competes with their operations and payroll budget, not their software budget. The service I would sell first is inventory keeping for small distributors like Abdul Samad: my app takes the weekly count, raises purchase orders, and tracks approvals and late deliveries, and I sell the result — records that match the shelves every month and no fast-moving item going out of stock — for PKR 15,000 (about US$50) per month per shop. That is less than a part-time helper, and the client pays for the outcome, not the tool.
 
 ## Project defence (capstone, up to ten minutes)
 
-It works, one tool end to end, one tenant-isolation decision, one change you made. Defence video link: (add after recording)
+It works, one tool end to end, one tenant-isolation decision, one change you made. Defence video link: not recorded yet (I will add the link here).
 
 ## To learn later
 
 Honest note: the code in this step was drafted by AI (Claude). I review each change before I commit it.
 I have not yet studied every part in depth. Before my defence I will study:
 
-- (list the parts you can't yet explain in your own words)
+- How Cloudflare Workflows really persist state between steps, and how sleep, timeouts and retries are billed.
+- How forced row-level security works in Postgres/Neon: the policies themselves, and the app role created without BYPASSRLS.
+- Better Auth's organization plugin: how sessions and roles are stored in D1 and read on every request.
+- The queue batching and dead-letter flow: batches of 50, retries, and what the DLQ consumer does with a poisoned batch.
+- The eval harness (`scripts/evals.mjs`): why the 2026-07-28 spec needs the `Mcp-Method` header and `_meta` on `tools/list`.
 
 ## Reflection
 
 Three lines in your own words (this section stays last):
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: I can ship a real multi-tenant app — sign-in, four chat widgets, a workflow that waits days for approval, and a queue that imports a stock-count CSV in batches — and explain how tenant isolation is enforced, not just that it exists.
+- What was hard, and how I got past it: the live eval died with HTTP 400 because the new spec requires a header my script did not send; I read the error, added the header, and moved on. The remaining blocker is my low Anthropic API credit, so I checked the main screens by hand in Claude and ChatGPT instead of the 27-prompt eval.
+- What I will learn next on my own: the five parts listed above, before my defence, so I can answer questions on them in my own words.
