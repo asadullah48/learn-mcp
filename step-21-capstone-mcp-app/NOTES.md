@@ -121,12 +121,12 @@ Manual passes, done by me:
 | Client | Prompts tried | Right tool | Right screen | Notes |
 |---|---|---|---|---|
 | Claude | "list my companies", "show me our stock" | yes (`list_my_companies`, `list_stock`) | yes, the stock table | `claude.png` |
-| ChatGPT | "use the step 21 connector, give me the inventory dashboard" | not reached | not reached | 9 Dec 2026: ChatGPT said "This model isn't available", then "You've hit your usage limit", so the tool was never called |
+| ChatGPT | "use the step 21 connector, give me the inventory dashboard" | yes (`get_inventory_dashboard`) | yes, the KPI dashboard | `chatgpt.png`, 9 Dec 2026. The first two tries failed on ChatGPT's side ("This model isn't available", then a usage limit); after ChatGPT switched model it worked |
 
 ## Screenshots
 
 `claude.png`: my Claude screenshot of `list_stock` showing the stock table with Abdul Samad's 11 items (5 low, 1 out).
-No `chatgpt.png`: ChatGPT was on its usage limit on 9 Dec 2026, my submission day, so I could not test this step in ChatGPT.
+`chatgpt.png`: my ChatGPT screenshot of `get_inventory_dashboard` showing the KPI dashboard (stock value PKR 82,450, 5 low, 1 out) for the same company. Both clients show the same data.
 
 ## Acceptance tests
 
